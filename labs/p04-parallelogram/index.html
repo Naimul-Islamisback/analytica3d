@@ -1,0 +1,2501 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>P-04: ভেক্টর সামান্তরিক সূত্র (গ্রেভস্যান্ডের যন্ত্র) — অ্যানালিটিকা ৩ডি ফিজিক্স ল্যাব</title>
+  <link rel="icon" href="data:,">
+  <meta name="description" content="গ্রেভস্যান্ডের যন্ত্রের সাহায্যে ভেক্টর সামান্তরিক সূত্র যাচাই ও অজানা বস্তুর ভর নির্ণয়ের ইন্টারঅ্যাক্টিভ ৩ডি ব্যবহারিক ল্যাব।">
+  <link rel="stylesheet" href="../../core/analytica-theme.css?v=2">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../../vendor/three/three.module.js",
+        "three/addons/": "../../vendor/three/addons/"
+      }
+    }
+  </script>
+  <style>
+    .p04-view-group {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .p04-view-btn {
+      padding: 7px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--hairline-strong);
+      background-color: var(--surface);
+      color: var(--ink-2);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.25;
+      transition: all 0.15s ease;
+    }
+
+    .p04-view-btn:hover {
+      border-color: var(--brand-blue);
+      color: var(--ink);
+    }
+
+    .p04-view-btn.is-active[data-view="full"] {
+      background-color: var(--ink);
+      border-color: var(--ink);
+      color: var(--surface);
+      font-weight: 700;
+    }
+
+    .p04-view-btn.is-active[data-view="zoom"] {
+      background-color: var(--green);
+      border-color: var(--green);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .p04-hud-views {
+      pointer-events: auto;
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .p04-hud-btn {
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .p04-hud-btn:hover {
+      border-color: var(--brand-blue);
+      color: var(--brand-blue);
+    }
+
+    .p04-hud-btn.is-active[data-view="full"] {
+      background-color: var(--ink);
+      border-color: var(--ink);
+      color: var(--surface);
+    }
+
+    .p04-hud-btn.is-active[data-view="zoom"] {
+      background-color: var(--green);
+      border-color: var(--green);
+      color: #ffffff;
+    }
+
+    .p04-status-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+      border: 1px solid var(--hairline);
+      background-color: var(--surface);
+    }
+
+    .p04-status-banner.is-valid {
+      border-color: var(--green);
+      background-color: var(--green-soft);
+      color: var(--green);
+    }
+
+    .p04-status-banner.is-warn {
+      border-color: var(--amber);
+      background-color: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .p04-status-banner.is-invalid {
+      border-color: var(--red);
+      background-color: var(--red-soft);
+      color: var(--red);
+    }
+
+    .p04-mini-btn {
+      flex-shrink: 0;
+      padding: 4px 8px;
+      border-radius: 4px;
+      border: 1px solid currentColor;
+      background: transparent;
+      color: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .p04-mini-btn:hover {
+      background-color: var(--surface);
+    }
+
+    .p04-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      background-color: var(--surface-nested);
+      border: 1px solid var(--hairline);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .p04-toggle-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--brand-blue);
+      cursor: pointer;
+    }
+
+    .p04-table {
+      font-size: 11.5px;
+      min-width: 100%;
+    }
+
+    .p04-table th,
+    .p04-table td {
+      padding: 6px 5px;
+      white-space: nowrap;
+    }
+
+    .p04-table-empty {
+      padding: 14px 10px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+
+    .p04-avg-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .p04-clear-link {
+      border: none;
+      background: transparent;
+      color: var(--red);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    .p04-clear-link:hover {
+      text-decoration: underline;
+    }
+
+    .p04-input-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .p04-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .p04-field label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+
+    .p04-input {
+      width: 100%;
+      height: 35px;
+      padding: 0 9px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--hairline-strong);
+      background-color: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .p04-input:focus {
+      border-color: var(--brand-blue);
+      box-shadow: 0 0 0 2px var(--blue-soft);
+    }
+
+    .p04-input.is-invalid {
+      border-color: var(--red);
+      background-color: var(--red-soft);
+    }
+
+    .p04-feedback {
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.5;
+      border: 1px solid transparent;
+    }
+
+    .p04-feedback.is-error {
+      background-color: var(--red-soft);
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .p04-feedback.is-success {
+      background-color: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .p04-obj-pills {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .p04-obj-pill {
+      padding: 7px 5px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--hairline-strong);
+      background-color: var(--surface);
+      color: var(--ink-2);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .p04-obj-pill:hover {
+      border-color: var(--brand-blue);
+      color: var(--ink);
+    }
+
+    .p04-obj-pill.is-active {
+      background-color: var(--blue-soft);
+      border-color: var(--brand-blue);
+      color: var(--brand-blue);
+      font-weight: 700;
+    }
+
+    .p04-verify-btn {
+      width: 100%;
+    }
+  </style>
+</head>
+<body class="lab-body">
+  <div id="app"></div>
+
+  <script type="module">
+    import {
+      THREE,
+      INK_COLORS,
+      initLabShell,
+      createInkPart,
+      createInkGhost,
+    } from '../../core/lab-shell.js';
+    import {
+      initLabGuide,
+      showCompletionModal,
+      toBanglaDigits,
+    } from '../../core/lab-guide.js';
+
+    // =========================================================================
+    // 1. Physics Constants & Dual-Mode State (Gravesande's Apparatus)
+    // =========================================================================
+    const R_PULLEY = 1.65;
+    const BOARD_HALF_W = 16.2;
+    const DEFAULT_PULLEY_X = 14.8;
+    const DEFAULT_PULLEY_Y = 11.4;
+    const PROTRACTOR_RADIUS = 5.6;
+    const TRAY_TOP_Y = -18.8;
+
+    const OBJECT_META = {
+      brass_weight: { label: 'পিতলের বাটখারা', trayX: -9.8 },
+      metal_sphere: { label: 'ধাতব গোলক', trayX: 0.0 },
+      steel_block: { label: 'স্টিলের ব্লক', trayX: 9.8 },
+    };
+
+    const DEFAULTS = {
+      P: 120,
+      Q: 120,
+      W: 160,
+      showProtractor: true,
+      viewMode: 'full', // 'full' | 'zoom'
+    };
+
+    const state = {
+      mode: 'learn', // 'learn' | 'practical'
+      P: DEFAULTS.P,
+      Q: DEFAULTS.Q,
+      W: DEFAULTS.W,
+      showProtractor: DEFAULTS.showProtractor,
+      viewMode: DEFAULTS.viewMode,
+      learnRecords: [],
+      practical: {
+        roundId: 1,
+        P: 140,
+        Q: 140,
+        weights: {
+          brass_weight: 180,
+          metal_sphere: 150,
+          steel_block: 210,
+        },
+        mountedKey: null,
+        showProtractor: true,
+        records: [],
+      },
+    };
+
+    // Last valid knot pose fallback when slider combo is out of equilibrium
+    let lastValidKnot = { x: 0, y: 0.2, theta1: 0.84, theta2: 0.84 };
+    let guide = null;
+
+    function randomIntStep(minVal, maxVal, step = 5) {
+      const steps = Math.round((maxVal - minVal) / step);
+      return minVal + Math.floor(Math.random() * (steps + 1)) * step;
+    }
+
+    function randomizePracticalTargets() {
+      const p = state.practical;
+      p.roundId += 1;
+      p.weights = {
+        brass_weight: randomIntStep(140, 235, 5),
+        metal_sphere: randomIntStep(110, 195, 5),
+        steel_block: randomIntStep(165, 250, 5),
+      };
+      p.P = 150;
+      p.Q = 150;
+      p.mountedKey = null;
+    }
+    randomizePracticalTargets();
+
+    function isCurrentPracticalRecorded() {
+      const p = state.practical;
+      if (!p.mountedKey) return false;
+      return p.records.some((r) => r.roundId === p.roundId && r.objKey === p.mountedKey);
+    }
+
+    function parseLocalizedNumber(raw) {
+      if (raw === null || raw === undefined) return NaN;
+      const cleaned = String(raw)
+        .trim()
+        .replace(/[০-৯]/g, (ch) => String('০১২৩৪৫৬৭৮৯'.indexOf(ch)))
+        .replace(/−/g, '-')
+        .replace(/,/g, '.')
+        .replace(/\s+/g, '');
+      if (!cleaned) return NaN;
+      return Number(cleaned);
+    }
+
+    function getActiveForces() {
+      if (state.mode === 'learn') {
+        return { P: state.P, Q: state.Q, W: state.W, hasWeight: true };
+      }
+      const p = state.practical;
+      const key = p.mountedKey;
+      if (!key) {
+        return { P: p.P, Q: p.Q, W: 0, hasWeight: false };
+      }
+      return { P: p.P, Q: p.Q, W: p.weights[key], hasWeight: true };
+    }
+
+    /**
+     * Computes exact vector equilibrium:
+     * cos(alpha) = (W^2 - P^2 - Q^2) / (2 P Q)
+     * cos(theta1) = (P^2 + W^2 - Q^2) / (2 P W)   [Left string angle from +Y]
+     * cos(theta2) = (Q^2 + W^2 - P^2) / (2 Q W)   [Right string angle from +Y]
+     */
+    function computeEquilibrium() {
+      const { P, Q, W, hasWeight } = getActiveForces();
+
+      if (!hasWeight) {
+        return {
+          hasWeight: false,
+          valid: false,
+          reason: 'no_object',
+          P,
+          Q,
+          W: 0,
+          alphaDeg: 0,
+          alphaRad: 0,
+          theta1: 0.85,
+          theta2: 0.85,
+          R: 0,
+          errPct: 0,
+          knotX: 0,
+          knotY: 1.0,
+          pulleyA: { x: -DEFAULT_PULLEY_X, y: DEFAULT_PULLEY_Y },
+          pulleyB: { x: DEFAULT_PULLEY_X, y: DEFAULT_PULLEY_Y },
+          tangentA: { x: -DEFAULT_PULLEY_X, y: DEFAULT_PULLEY_Y },
+          tangentB: { x: DEFAULT_PULLEY_X, y: DEFAULT_PULLEY_Y },
+        };
+      }
+
+      const sumLessOrEq = P + Q <= W;
+      const diffGreaterOrEq = Math.abs(P - Q) >= W;
+
+      if (sumLessOrEq || diffGreaterOrEq) {
+        return {
+          hasWeight: true,
+          valid: false,
+          reason: sumLessOrEq ? 'sum_too_small' : 'diff_too_large',
+          P,
+          Q,
+          W,
+          alphaDeg: 0,
+          alphaRad: 0,
+          theta1: lastValidKnot.theta1,
+          theta2: lastValidKnot.theta2,
+          R: 0,
+          errPct: 0,
+          knotX: lastValidKnot.x,
+          knotY: lastValidKnot.y,
+        };
+      }
+
+      const cosAlpha = Math.max(-1, Math.min(1, (W * W - P * P - Q * Q) / (2 * P * Q)));
+      const alphaRad = Math.acos(cosAlpha);
+      const alphaDeg = (alphaRad * 180) / Math.PI;
+
+      const cosT1 = Math.max(-1, Math.min(1, (P * P + W * W - Q * Q) / (2 * P * W)));
+      const cosT2 = Math.max(-1, Math.min(1, (Q * Q + W * W - P * P) / (2 * Q * W)));
+      const theta1 = Math.acos(cosT1); // Angle left of +Y
+      const theta2 = Math.acos(cosT2); // Angle right of +Y
+
+      const R = Math.sqrt(Math.max(0, P * P + Q * Q + 2 * P * Q * Math.cos(alphaRad)));
+      const errPct = Math.abs(R - W) / W * 100;
+
+      // Natural knot position from fixed upper corner pivots (-14.5, 11.4) & (+14.5, 11.4)
+      let knotX = 0;
+      let knotY = 0.2;
+      if (theta1 < 1.32 && theta2 < 1.32) {
+        const t1 = Math.tan(theta1);
+        const t2 = Math.tan(theta2);
+        const denom = Math.max(0.25, t1 + t2);
+        const drop = (2 * DEFAULT_PULLEY_X) / denom;
+        const rawY = DEFAULT_PULLEY_Y - drop;
+        const rawX = -DEFAULT_PULLEY_X + drop * t1;
+        knotX = Math.max(-4.8, Math.min(4.8, rawX));
+        knotY = Math.max(-3.6, Math.min(4.2, rawY));
+      } else {
+        // Gentle lateral shift toward heavier force while staying centered on white paper
+        knotX = Math.max(-4.5, Math.min(4.5, ((Q - P) / Math.max(1, P + Q)) * -6.5));
+        knotY = 2.4;
+      }
+
+      lastValidKnot = { x: knotX, y: knotY, theta1, theta2 };
+
+      return {
+        hasWeight: true,
+        valid: true,
+        reason: null,
+        P,
+        Q,
+        W,
+        cosAlpha,
+        alphaRad,
+        alphaDeg,
+        theta1,
+        theta2,
+        R,
+        errPct,
+        knotX,
+        knotY,
+      };
+    }
+
+    /**
+     * Given Knot O = (kx, ky) and string angles theta1 (left of +Y), theta2 (right of +Y),
+     * computes exact pulley wheel centers & string tangent contact points on the apparatus frame
+     * so every string segment is 100% straight at the exact mathematical angle!
+     */
+    function computePulleyMounts(kx, ky, theta1, theta2) {
+      // Left ray u1 = (-sin t1, +cos t1), inward wheel normal n1 = (-cos t1, -sin t1)
+      const u1x = -Math.sin(theta1);
+      const u1y = Math.cos(theta1);
+      const n1x = -Math.cos(theta1);
+      const n1y = -Math.sin(theta1);
+
+      // Intersect ray from O with left/top pulley rail (x = -DEFAULT_PULLEY_X or y = DEFAULT_PULLEY_Y + 0.8)
+      const sLeftX = u1x < -0.05 ? (-DEFAULT_PULLEY_X - kx) / u1x : 999;
+      const sTopY1 = u1y > 0.05 ? (DEFAULT_PULLEY_Y + 0.8 - ky) / u1y : 999;
+      const len1 = Math.max(7.2, Math.min(20.0, Math.min(sLeftX, sTopY1)));
+
+      const tanAx = kx + len1 * u1x;
+      const tanAy = ky + len1 * u1y;
+      const cenAx = tanAx + R_PULLEY * n1x;
+      const cenAy = tanAy + R_PULLEY * n1y;
+
+      // Right ray u2 = (+sin t2, +cos t2), inward wheel normal n2 = (+cos t2, -sin t2)
+      const u2x = Math.sin(theta2);
+      const u2y = Math.cos(theta2);
+      const n2x = Math.cos(theta2);
+      const n2y = -Math.sin(theta2);
+
+      const sRightX = u2x > 0.05 ? (DEFAULT_PULLEY_X - kx) / u2x : 999;
+      const sTopY2 = u2y > 0.05 ? (DEFAULT_PULLEY_Y + 0.8 - ky) / u2y : 999;
+      const len2 = Math.max(7.2, Math.min(20.0, Math.min(sRightX, sTopY2)));
+
+      const tanBx = kx + len2 * u2x;
+      const tanBy = ky + len2 * u2y;
+      const cenBx = tanBx + R_PULLEY * n2x;
+      const cenBy = tanBy + R_PULLEY * n2y;
+
+      return {
+        tanA: { x: tanAx, y: tanAy },
+        cenA: { x: cenAx, y: cenAy },
+        tanB: { x: tanBx, y: tanBy },
+        cenB: { x: cenBx, y: cenBy },
+      };
+    }
+
+    function getDefaultCameraPose() {
+      const isNarrow = window.innerWidth < 900;
+      const isGuideOpen = document.body.classList.contains('is-guide-open');
+      if (state.mode === 'practical') {
+        return isNarrow
+          ? { position: [0.0, -2.5, 76.0], target: [0.0, -3.5, 0.0] }
+          : { position: [0.0, -2.0, 62.0], target: [0.0, -3.2, 0.0] };
+      }
+      if (isNarrow) {
+        return isGuideOpen
+          ? { position: [0.0, -0.5, 64.0], target: [0.0, -0.8, 0.0] }
+          : { position: [0.0, -0.5, 60.0], target: [0.0, -0.8, 0.0] };
+      }
+      if (isGuideOpen) {
+        return { position: [-2.6, -2.1, 56.5], target: [-2.6, -2.3, 0.0] };
+      }
+      return { position: [0.0, -0.4, 50.0], target: [0.0, -0.8, 0.0] };
+    }
+
+    // =========================================================================
+    // 2. Initialize Analytica 3D Lab Shell
+    // =========================================================================
+    const initialPose = getDefaultCameraPose();
+    const shell = initLabShell({
+      title: 'P-04: ভেক্টর সামান্তরিক সূত্র (গ্রেভস্যান্ডের যন্ত্র)',
+      backHref: '../../index.html',
+      camera: {
+        fov: 38,
+        near: 0.1,
+        far: 260,
+        position: initialPose.position,
+        target: initialPose.target,
+      },
+      controls: {
+        minDistance: 8.0,
+        maxDistance: 120.0,
+        enablePan: true,
+      },
+      onReset: () => resetLabState(),
+    });
+
+    const { scene, camera, controls, panel, hudTop, canvas } = shell;
+
+    // =========================================================================
+    // 3. Build Dual-Mode Control Panel UI (100% Bangla)
+    // =========================================================================
+    hudTop.innerHTML = `
+      <div class="p04-hud-views" role="group" aria-label="ক্যামেরা ভিউ নির্বাচন">
+        <button type="button" class="stage-pill p04-hud-btn is-active" id="hud-view-full" data-view="full">
+          🔭 পূর্ণ দৃশ্য
+        </button>
+        <button type="button" class="stage-pill p04-hud-btn" id="hud-view-zoom" data-view="zoom">
+          📐 কোণ জুম ভিউ
+        </button>
+      </div>
+      <span class="stage-pill" id="hud-status-pill">সাম্যাবস্থা: R = W ✓</span>
+    `;
+
+    panel.innerHTML = `
+      <!-- ===================== LEARN MODE ===================== -->
+      <div class="lab-mode-pane" id="pane-learn">
+        <section class="panel-section">
+          <h2 class="section-heading">
+            <span>ভেক্টর সামান্তরিক সূত্র</span>
+            <span class="badge badge-blue">g = 9.8 m/s²</span>
+          </h2>
+          <div class="formula-card">
+            <div class="formula-title">লব্ধি ও সাম্যাবস্থার শর্ত (সাম্যাবস্থা: R = W)</div>
+            <div class="formula-expr">R = √(P² + Q² + 2PQ cos α)</div>
+            <div class="formula-expr">W = R   [গ্রাম-ভার এককে]</div>
+            <div class="formula-note">
+              দুটি সুতার টান P ও Q সামান্তরিকের সন্নিহিত বাহু হলে কর্ণ R খাড়া ওপরের দিকে ক্রিয়া করে নিচের ভর W-কে ভারসাম্যে রাখে।
+            </div>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <h2 class="section-heading">
+            <span>সিমুলেশন নিয়ন্ত্রণ</span>
+            <span class="badge badge-green">সাম্যাবস্থা: R = W</span>
+          </h2>
+
+          <div class="control-group" id="group-learn-pq">
+            <div class="control-label-row">
+              <label for="slider-p" style="color: var(--brand-blue); font-weight: 700;">বাম হ্যাঙ্গারের ভর (P)</label>
+              <span class="control-value" id="val-p">120 g</span>
+            </div>
+            <input
+              type="range"
+              id="slider-p"
+              class="lab-slider"
+              min="50"
+              max="250"
+              step="10"
+              value="120"
+            >
+
+            <div class="control-label-row" style="margin-top: 8px;">
+              <label for="slider-q" style="color: var(--amber); font-weight: 700;">ডান হ্যাঙ্গারের ভর (Q)</label>
+              <span class="control-value" id="val-q">120 g</span>
+            </div>
+            <input
+              type="range"
+              id="slider-q"
+              class="lab-slider"
+              min="50"
+              max="250"
+              step="10"
+              value="120"
+            >
+          </div>
+
+          <div class="control-group" id="group-learn-w">
+            <div class="control-label-row">
+              <label for="slider-w">মাঝের ঝুলন্ত ভর (W)</label>
+              <span class="control-value" id="val-w">160 g</span>
+            </div>
+            <input
+              type="range"
+              id="slider-w"
+              class="lab-slider"
+              min="80"
+              max="300"
+              step="5"
+              value="160"
+            >
+          </div>
+
+          <label class="p04-toggle-row" for="chk-learn-protractor">
+            <span>বোর্ডে চাঁদা (Protractor) দেখান</span>
+            <input type="checkbox" id="chk-learn-protractor" checked>
+          </label>
+
+          <div class="p04-status-banner is-valid" id="learn-eq-banner">
+            <span id="learn-eq-text">সাম্যাবস্থায় স্থির ✓ — মধ্যবর্তী কোণ α = 96.4°</span>
+          </div>
+
+          <div class="p04-view-group" role="group" aria-label="ভিউ নির্বাচন">
+            <button type="button" class="p04-view-btn is-active" data-view="full">পূর্ণ দৃশ্য</button>
+            <button type="button" class="p04-view-btn" data-view="zoom">কোণ জুম ভিউ</button>
+          </div>
+
+          <button type="button" class="btn-primary p04-verify-btn" id="btn-record">
+            📝 পাঠ রেকর্ড করুন
+          </button>
+        </section>
+
+        <section class="panel-section">
+          <h2 class="section-heading">
+            <span>তাৎক্ষণিক পাঠ ও হিসাব</span>
+            <span class="badge badge-blue" id="badge-learn-alpha">α = 96.4°</span>
+          </h2>
+          <div class="readout-grid">
+            <div class="readout-card is-blue" id="card-out-p">
+              <span class="readout-label">বাম বল (P)</span>
+              <span class="readout-value" id="out-p">120 g</span>
+            </div>
+            <div class="readout-card is-amber" id="card-out-q">
+              <span class="readout-label">ডান বল (Q)</span>
+              <span class="readout-value" id="out-q">120 g</span>
+            </div>
+            <div class="readout-card" id="card-out-alpha">
+              <span class="readout-label">মধ্যবর্তী কোণ (α)</span>
+              <span class="readout-value" id="out-alpha">96.4°</span>
+            </div>
+            <div class="readout-card is-green" id="card-out-r">
+              <span class="readout-label">লব্ধি বল (R)</span>
+              <span class="readout-value" id="out-r">160.0 g</span>
+            </div>
+            <div class="readout-card is-full is-green" id="card-out-err">
+              <span class="readout-label">প্রকৃত ভর W = <span id="out-w-inline">160 g</span> · শতকরা ত্রুটি</span>
+              <span class="readout-value" id="out-err">0.0%</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel-section is-surface">
+          <h2 class="section-heading">
+            <span>প্র্যাকটিক্যাল খাতার পাঠ তালিকা</span>
+            <button type="button" class="p04-clear-link" id="btn-clear-learn-table" hidden>ছক মুছুন</button>
+          </h2>
+          <div class="table-wrap">
+            <table class="data-table p04-table" aria-label="সামান্তরিক সূত্রের পাঠ তালিকা">
+              <thead>
+                <tr>
+                  <th>নং</th>
+                  <th class="num">P (g)</th>
+                  <th class="num">Q (g)</th>
+                  <th class="num">α (°)</th>
+                  <th class="num">নির্ণীত R</th>
+                  <th class="num">প্রকৃত W</th>
+                </tr>
+              </thead>
+              <tbody id="learn-records-tbody"></tbody>
+            </table>
+          </div>
+          <div class="p04-avg-grid">
+            <div class="readout-card is-green">
+              <span class="readout-label">গড় নির্ণীত লব্ধি (R̄)</span>
+              <span class="readout-value" id="out-learn-avg-r">—</span>
+            </div>
+            <div class="readout-card is-blue">
+              <span class="readout-label">গড় ভর (W̄)</span>
+              <span class="readout-value" id="out-learn-avg-w">—</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ===================== PRACTICAL MODE ===================== -->
+      <div class="lab-mode-pane" id="pane-practical" hidden>
+        <section class="panel-section">
+          <h2 class="section-heading">
+            <span>প্রদত্ত তথ্য ও সূত্রাবলি</span>
+            <span class="badge badge-blue">g = 9.8 m/s²</span>
+          </h2>
+          <div class="readout-grid">
+            <div class="readout-card is-blue">
+              <span class="readout-label">নির্বাচিত অজানা বস্তু</span>
+              <span class="readout-value" id="prac-selected-name" style="font-family: var(--font-sans); font-size: 13px;">কোনোটি নয়</span>
+            </div>
+            <div class="readout-card is-amber">
+              <span class="readout-label">জানা ভর (P , Q)</span>
+              <span class="readout-value" id="prac-given-pq">150g , 150g</span>
+            </div>
+          </div>
+          <div class="formula-card">
+            <div class="formula-title">অজানা ভর নির্ণয়ের সূত্র</div>
+            <div class="formula-expr">W = R = √(P² + Q² + 2PQ cos α)</div>
+            <div class="formula-note">
+              চাঁদার ০° রেখা ডান সুতা (Q) বরাবর বসানো আছে—বাম সুতা (P) চাঁদার যে দাগের ওপর দিয়ে গেছে সেটিই কোণ α।
+            </div>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <h2 class="section-heading">
+            <span>বস্তু ও জানা ভর নিয়ন্ত্রণ</span>
+            <button type="button" class="p04-mini-btn" id="btn-new-objects" style="color: var(--brand-blue);">🔄 নতুন বস্তু</button>
+          </h2>
+
+          <div class="p04-obj-pills" aria-label="ট্রে থেকে অজানা বস্তু নির্বাচন">
+            <button type="button" class="p04-obj-pill" data-pick="brass_weight">পিতলের বাটখারা</button>
+            <button type="button" class="p04-obj-pill" data-pick="metal_sphere">ধাতব গোলক</button>
+            <button type="button" class="p04-obj-pill" data-pick="steel_block">স্টিলের ব্লক</button>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="slider-prac-p" style="color: var(--brand-blue); font-weight: 700;">বাম হ্যাঙ্গারের ভর (P)</label>
+              <span class="control-value" id="val-prac-p">150 g</span>
+            </div>
+            <input
+              type="range"
+              id="slider-prac-p"
+              class="lab-slider"
+              min="50"
+              max="250"
+              step="10"
+              value="150"
+            >
+
+            <div class="control-label-row" style="margin-top: 8px;">
+              <label for="slider-prac-q" style="color: var(--amber); font-weight: 700;">ডান হ্যাঙ্গারের ভর (Q)</label>
+              <span class="control-value" id="val-prac-q">150 g</span>
+            </div>
+            <input
+              type="range"
+              id="slider-prac-q"
+              class="lab-slider"
+              min="50"
+              max="250"
+              step="10"
+              value="150"
+            >
+          </div>
+
+          <div class="p04-status-banner is-warn" id="prac-eq-banner">
+            <span id="prac-eq-text">ট্রে থেকে একটি অজানা বস্তু ড্র্যাগ বা ট্যাপ করে মাঝের সুতায় ঝোলান।</span>
+          </div>
+
+          <div class="p04-view-group" role="group" aria-label="প্র্যাকটিক্যাল ভিউ মোড">
+            <button type="button" class="p04-view-btn is-active" data-view="full">পূর্ণ দৃশ্য</button>
+            <button type="button" class="p04-view-btn" data-view="zoom">কোণ জুম ভিউ</button>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <h2 class="section-heading">
+            <span>হাতে হিসাব ও পাঠ যাচাই</span>
+            <span class="badge badge-green">নিজে চাঁদা পড়ুন</span>
+          </h2>
+
+          <div class="p04-input-grid">
+            <div class="p04-field">
+              <label for="in-prac-alpha">১) মধ্যবর্তী কোণ (α) [°]</label>
+              <input type="text" inputmode="decimal" id="in-prac-alpha" class="p04-input" placeholder="চাঁদা দেখে লিখুন">
+            </div>
+            <div class="p04-field">
+              <label for="in-prac-w">২) নির্ণীত অজানা ভর (W) [g]</label>
+              <input type="text" inputmode="decimal" id="in-prac-w" class="p04-input" placeholder="সূত্রে হিসাব করুন">
+            </div>
+          </div>
+
+          <div class="p04-feedback" id="prac-feedback" hidden></div>
+
+          <button type="button" class="btn-primary p04-verify-btn" id="btn-verify-record">
+            ✓ যাচাই ও রেকর্ড করুন
+          </button>
+        </section>
+
+        <section class="panel-section is-surface">
+          <h2 class="section-heading">
+            <span>প্র্যাকটিক্যাল খাতার ছক (যাচাইকৃত)</span>
+            <button type="button" class="p04-clear-link" id="btn-clear-prac-table" hidden>ছক মুছুন</button>
+          </h2>
+          <div class="table-wrap">
+            <table class="data-table p04-table" aria-label="যাচাইকৃত অজানা ভরের ছক">
+              <thead>
+                <tr>
+                  <th>নং</th>
+                  <th>বস্তু</th>
+                  <th class="num">P</th>
+                  <th class="num">Q</th>
+                  <th class="num">α (°)</th>
+                  <th class="num">W (g)</th>
+                </tr>
+              </thead>
+              <tbody id="prac-records-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    `;
+
+    // DOM References
+    const paneLearn = document.getElementById('pane-learn');
+    const panePractical = document.getElementById('pane-practical');
+    const allViewBtns = [...document.querySelectorAll('[data-view]')];
+    const hudStatusPill = document.getElementById('hud-status-pill');
+
+    const sliderP = document.getElementById('slider-p');
+    const sliderQ = document.getElementById('slider-q');
+    const sliderW = document.getElementById('slider-w');
+    const valP = document.getElementById('val-p');
+    const valQ = document.getElementById('val-q');
+    const valW = document.getElementById('val-w');
+    const chkLearnProtractor = document.getElementById('chk-learn-protractor');
+    const learnEqBanner = document.getElementById('learn-eq-banner');
+    const learnEqText = document.getElementById('learn-eq-text');
+    const btnRecord = document.getElementById('btn-record');
+    const badgeLearnAlpha = document.getElementById('badge-learn-alpha');
+    const outP = document.getElementById('out-p');
+    const outQ = document.getElementById('out-q');
+    const outAlpha = document.getElementById('out-alpha');
+    const outR = document.getElementById('out-r');
+    const outWInline = document.getElementById('out-w-inline');
+    const outErr = document.getElementById('out-err');
+    const learnRecordsTbody = document.getElementById('learn-records-tbody');
+    const btnClearLearnTable = document.getElementById('btn-clear-learn-table');
+    const outLearnAvgR = document.getElementById('out-learn-avg-r');
+    const outLearnAvgW = document.getElementById('out-learn-avg-w');
+
+    // Practical DOM References
+    const pracSelectedName = document.getElementById('prac-selected-name');
+    const pracGivenPQ = document.getElementById('prac-given-pq');
+    const btnNewObjects = document.getElementById('btn-new-objects');
+    const pracPickBtns = [...document.querySelectorAll('.p04-obj-pill')];
+    const sliderPracP = document.getElementById('slider-prac-p');
+    const sliderPracQ = document.getElementById('slider-prac-q');
+    const valPracP = document.getElementById('val-prac-p');
+    const valPracQ = document.getElementById('val-prac-q');
+    const pracEqBanner = document.getElementById('prac-eq-banner');
+    const pracEqText = document.getElementById('prac-eq-text');
+    const inPracAlpha = document.getElementById('in-prac-alpha');
+    const inPracW = document.getElementById('in-prac-w');
+    const pracFeedback = document.getElementById('prac-feedback');
+    const btnVerifyRecord = document.getElementById('btn-verify-record');
+    const pracRecordsTbody = document.getElementById('prac-records-tbody');
+    const btnClearPracTable = document.getElementById('btn-clear-prac-table');
+
+    // =========================================================================
+    // 4. Build 3D Inkworks Gravesande's Apparatus, Protractor, Vectors & Tray
+    // =========================================================================
+    const labRoot = new THREE.Group();
+    scene.add(labRoot);
+
+    function createLabelPlane(
+      text,
+      width,
+      height,
+      color = INK_COLORS.ink,
+      fontSizePx = 64,
+      fontFamily = '"JetBrains Mono", monospace',
+      bgFill = null,
+      borderStroke = null
+    ) {
+      const c = document.createElement('canvas');
+      c.height = 192;
+      c.width = Math.max(96, Math.round(c.height * (width / height)));
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+
+      if (bgFill) {
+        const pad = 10;
+        const r = 26;
+        ctx.fillStyle = bgFill;
+        ctx.beginPath();
+        ctx.roundRect(pad, pad, c.width - pad * 2, c.height - pad * 2, r);
+        ctx.fill();
+        if (borderStroke) {
+          ctx.lineWidth = 6;
+          ctx.strokeStyle = borderStroke;
+          ctx.stroke();
+        }
+      }
+
+      ctx.font = `700 ${Math.round(fontSizePx * 1.4)}px ${fontFamily}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = color;
+      ctx.fillText(text, c.width / 2, c.height / 2);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.needsUpdate = true;
+
+      const mat = new THREE.MeshBasicMaterial({
+        map: tex,
+        transparent: true,
+        depthWrite: false,
+      });
+      return new THREE.Mesh(new THREE.PlaneGeometry(width, height), mat);
+    }
+
+    function updateLabelPlaneTexture(mesh, text, color = INK_COLORS.ink, bgFill = null, borderStroke = null) {
+      const planeGeo = mesh.geometry;
+      const w = planeGeo.parameters.width;
+      const h = planeGeo.parameters.height;
+      const oldMap = mesh.material.map;
+      const next = createLabelPlane(
+        text,
+        w,
+        h,
+        color,
+        54,
+        '"JetBrains Mono", "Noto Sans Bengali", sans-serif',
+        bgFill,
+        borderStroke
+      );
+      mesh.material.map = next.material.map;
+      mesh.material.needsUpdate = true;
+      if (oldMap) oldMap.dispose();
+      next.geometry.dispose();
+      next.material.dispose();
+    }
+
+    // ---------- 4A. Vertical Drafting Board, Base Plinth, White Paper & 4 Pins ----------
+    const boardGroup = new THREE.Group();
+    labRoot.add(boardGroup);
+
+    // Base Plinth & Two Side Feet
+    const plinth = createInkPart(new THREE.BoxGeometry(34.5, 1.1, 3.6), '#dce2ec', {
+      silhouetteWidth: 0.0018,
+    });
+    plinth.position.set(0, -14.75, -1.35);
+    boardGroup.add(plinth);
+
+    [-13.6, 13.6].forEach((fx) => {
+      const foot = createInkPart(new THREE.BoxGeometry(2.8, 0.8, 6.6), '#cfd7e4', {
+        silhouetteWidth: 0.0016,
+      });
+      foot.position.set(fx, -15.65, -1.35);
+      boardGroup.add(foot);
+    });
+
+    // Upright Gravesande Wooden/Steel Drafting Board (Front surface exact at z = -0.80)
+    const mainBoard = createInkPart(new THREE.BoxGeometry(32.8, 27.6, 1.1), '#dce2ec', {
+      edgeThreshold: 28,
+      silhouetteWidth: 0.0020,
+    });
+    mainBoard.position.set(0, -0.4, -1.35);
+    boardGroup.add(mainBoard);
+
+    // White Drawing Sheet pinned to front of board (Front surface at z = -0.71)
+    const paperMat = new THREE.MeshBasicMaterial({ color: '#ffffff' });
+    const paperSheet = new THREE.Mesh(new THREE.BoxGeometry(23.6, 19.6, 0.08), paperMat);
+    paperSheet.position.set(0, -0.1, -0.75);
+    boardGroup.add(paperSheet);
+
+    const paperBorderPts = [
+      new THREE.Vector3(-11.8, -9.9, -0.70),
+      new THREE.Vector3(11.8, -9.9, -0.70),
+      new THREE.Vector3(11.8, 9.7, -0.70),
+      new THREE.Vector3(-11.8, 9.7, -0.70),
+    ];
+    const paperOutline = new THREE.LineLoop(
+      new THREE.BufferGeometry().setFromPoints(paperBorderPts),
+      new THREE.LineBasicMaterial({ color: INK_COLORS.ink })
+    );
+    boardGroup.add(paperOutline);
+
+    // 4 Corner Thumbtack Pins holding the white paper
+    [
+      [-10.9, 8.9],
+      [10.9, 8.9],
+      [-10.9, -9.1],
+      [10.9, -9.1],
+    ].forEach(([px, py]) => {
+      const pinHead = createInkPart(
+        new THREE.CylinderGeometry(0.38, 0.38, 0.14, 20).rotateX(Math.PI / 2),
+        '#eef1f6',
+        { silhouetteWidth: 0.0014 }
+      );
+      pinHead.position.set(px, py, -0.64);
+      boardGroup.add(pinHead);
+    });
+
+    // ---------- 4B. Two Frictionless Grooved Pulleys (Pulley A & Pulley B) ----------
+    function createPulleyAssembly(labelChar) {
+      const grp = new THREE.Group();
+
+      // Rear mounting bracket attaching pulley axle to board face (z = -0.80..0)
+      const stem = createInkPart(new THREE.BoxGeometry(0.85, 0.85, 1.15), '#cfd7e4', {
+        silhouetteWidth: 0.0015,
+      });
+      stem.position.set(0, 0, -0.58);
+      grp.add(stem);
+
+      // Grooved Double-Flange Pulley Wheel (rotates around Z)
+      const wheelGroup = new THREE.Group();
+      grp.add(wheelGroup);
+
+      const flangeBack = createInkPart(
+        new THREE.CylinderGeometry(R_PULLEY, R_PULLEY, 0.14, 36).rotateX(Math.PI / 2),
+        '#eef1f6',
+        { edgeThreshold: 32, silhouetteWidth: 0.0016 }
+      );
+      flangeBack.position.z = -0.14;
+      wheelGroup.add(flangeBack);
+
+      const grooveCore = new THREE.Mesh(
+        new THREE.CylinderGeometry(R_PULLEY - 0.16, R_PULLEY - 0.16, 0.16, 32).rotateX(Math.PI / 2),
+        new THREE.MeshBasicMaterial({ color: '#9aa5b8' })
+      );
+      wheelGroup.add(grooveCore);
+
+      const flangeFront = createInkPart(
+        new THREE.CylinderGeometry(R_PULLEY, R_PULLEY, 0.14, 36).rotateX(Math.PI / 2),
+        '#eef1f6',
+        { edgeThreshold: 32, silhouetteWidth: 0.0016 }
+      );
+      flangeFront.position.z = 0.14;
+      wheelGroup.add(flangeFront);
+
+      // 4 Spoke lines on front flange so wheel rotation is visible
+      const spokeMat = new THREE.MeshBasicMaterial({ color: INK_COLORS.ink });
+      for (let i = 0; i < 4; i++) {
+        const sp = new THREE.Mesh(new THREE.BoxGeometry(R_PULLEY * 1.6, 0.07, 0.03), spokeMat);
+        sp.rotation.z = (i * Math.PI) / 4;
+        sp.position.z = 0.22;
+        wheelGroup.add(sp);
+      }
+
+      // Central Axle Hub Pin
+      const axle = createInkPart(
+        new THREE.CylinderGeometry(0.32, 0.32, 0.56, 18).rotateX(Math.PI / 2),
+        '#dce2ec',
+        { silhouetteWidth: 0.0014 }
+      );
+      axle.position.z = 0.05;
+      grp.add(axle);
+
+      const tag = createLabelPlane(labelChar, 1.3, 1.3, INK_COLORS.ink, 58);
+      tag.position.set(labelChar === 'A' ? -2.25 : 2.25, 1.45, 0.1);
+      grp.add(tag);
+
+      return { group: grp, wheelGroup };
+    }
+
+    const pulleyA = createPulleyAssembly('A');
+    const pulleyB = createPulleyAssembly('B');
+    labRoot.add(pulleyA.group);
+    labRoot.add(pulleyB.group);
+
+    // ---------- 4C. High-Resolution Semicircular Protractor (0..180 deg, 1-deg ticks) ----------
+    function buildProtractorTexture(isDark = false) {
+      const size = 1024;
+      const c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, size, size);
+
+      const cx = size / 2;
+      const cy = size / 2;
+      const rOuter = 475;
+      const rInner = 115;
+
+      // Translucent protractor body (upper semicircle 0..180 deg in standard math CCW from +X!)
+      ctx.save();
+      ctx.beginPath();
+      // Note: On canvas 2D (Y-down), math +Y (upward in 3D UV!) corresponds to canvas -Y (angles 0 -> -PI CCW!)
+      ctx.arc(cx, cy, rOuter, 0, Math.PI, true);
+      ctx.lineTo(cx - rOuter, cy + 24);
+      ctx.lineTo(cx + rOuter, cy + 24);
+      ctx.closePath();
+      ctx.fillStyle = isDark ? 'rgba(30, 41, 59, 0.78)' : 'rgba(238, 246, 255, 0.80)';
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = isDark ? '#93c5fd' : '#1e3a8a';
+      ctx.stroke();
+
+      // Inner cutout window semicircle
+      ctx.beginPath();
+      ctx.arc(cx, cy, rInner, 0, Math.PI, true);
+      ctx.closePath();
+      ctx.strokeStyle = isDark ? 'rgba(147, 197, 253, 0.45)' : 'rgba(30, 58, 138, 0.32)';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // Baseline 0..180 line & cross-hair origin at (cx, cy)
+      ctx.beginPath();
+      ctx.moveTo(cx - rOuter, cy);
+      ctx.lineTo(cx + rOuter, cy);
+      ctx.moveTo(cx, cy + 20);
+      ctx.lineTo(cx, cy - rInner);
+      ctx.strokeStyle = isDark ? '#cbd5e1' : '#151822';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Degree Graduations: 0 deg at +X (along String Q!) sweeping CCW to 180 deg at -X
+      for (let deg = 0; deg <= 180; deg++) {
+        const rad = (deg * Math.PI) / 180;
+        const cosA = Math.cos(rad);
+        const sinA = Math.sin(rad); // Canvas Y is down, so UP is -sinA
+
+        const isTen = deg % 10 === 0;
+        const isFive = !isTen && deg % 5 === 0;
+        const tickLen = isTen ? 46 : isFive ? 32 : 19;
+
+        const x1 = cx + rOuter * cosA;
+        const y1 = cy - rOuter * sinA;
+        const x2 = cx + (rOuter - tickLen) * cosA;
+        const y2 = cy - (rOuter - tickLen) * sinA;
+
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.strokeStyle = isTen
+          ? isDark
+            ? '#f8fafc'
+            : '#0f172a'
+          : isDark
+          ? '#cbd5e1'
+          : '#334155';
+        ctx.lineWidth = isTen ? 4.0 : isFive ? 2.8 : 1.7;
+        ctx.stroke();
+
+        if (isTen) {
+          const rText = rOuter - 78;
+          const tx = cx + rText * cosA;
+          const ty = cy - rText * sinA;
+          ctx.save();
+          ctx.translate(tx, ty);
+          // Keep degree numbers tangential & upright for effortless reading
+          let rot = Math.PI / 2 - rad;
+          if (deg > 90) rot -= Math.PI;
+          ctx.rotate(rot);
+          ctx.font = '700 28px "JetBrains Mono", monospace';
+          ctx.fillStyle = isDark ? '#f8fafc' : '#151822';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String(deg), 0, 0);
+          ctx.restore();
+        }
+      }
+      ctx.restore();
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 4;
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    const protractorMat = new THREE.MeshBasicMaterial({
+      map: buildProtractorTexture(document.documentElement.getAttribute('data-theme') === 'dark'),
+      transparent: true,
+      depthWrite: false,
+    });
+    const protractorMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(PROTRACTOR_RADIUS * 2.1, PROTRACTOR_RADIUS * 2.1),
+      protractorMat
+    );
+    protractorMesh.position.z = -0.60;
+    labRoot.add(protractorMesh);
+
+    // ---------- 4D. Vector Parallelogram, Shaded Angle Sector & Resultant Arrow R ----------
+    const vectorOverlayGroup = new THREE.Group();
+    vectorOverlayGroup.position.z = -0.52;
+    labRoot.add(vectorOverlayGroup);
+
+    function create2DArrow(hexColor) {
+      const grp = new THREE.Group();
+      const mat = new THREE.MeshBasicMaterial({ color: hexColor });
+      const shaft = new THREE.Mesh(new THREE.BoxGeometry(1, 0.13, 0.03), mat);
+      const head = new THREE.Mesh(
+        new THREE.ConeGeometry(0.28, 0.62, 16).rotateZ(-Math.PI / 2),
+        mat
+      );
+      grp.add(shaft, head);
+      return {
+        group: grp,
+        setVector(ox, oy, dx, dy) {
+          const len = Math.hypot(dx, dy);
+          if (len < 0.25) {
+            grp.visible = false;
+            return;
+          }
+          grp.visible = true;
+          grp.position.set(ox, oy, 0);
+          grp.rotation.z = Math.atan2(dy, dx);
+          const shaftLen = Math.max(0.1, len - 0.52);
+          shaft.scale.set(shaftLen, 1, 1);
+          shaft.position.set(shaftLen / 2, 0, 0);
+          head.position.set(len - 0.26, 0, 0);
+        },
+      };
+    }
+
+    const arrowP = create2DArrow('#2563eb');
+    const arrowQ = create2DArrow('#d97706');
+    const arrowR = create2DArrow('#059669');
+    vectorOverlayGroup.add(arrowP.group, arrowQ.group, arrowR.group);
+
+    // Dashed Parallelogram completion lines (Av -> Cv and Bv -> Cv)
+    const dashLineMat = new THREE.LineDashedMaterial({
+      color: '#475569',
+      dashSize: 0.36,
+      gapSize: 0.24,
+    });
+    const dashParallelGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(),
+      new THREE.Vector3(),
+      new THREE.Vector3(),
+    ]);
+    const dashParallelLine = new THREE.Line(dashParallelGeo, dashLineMat);
+    vectorOverlayGroup.add(dashParallelLine);
+
+    // Angle Sector Arc + Live Alpha Label (Visible in Learn Mode only!)
+    const alphaArcMat = new THREE.LineBasicMaterial({ color: '#059669' });
+    const alphaArcLine = new THREE.Line(new THREE.BufferGeometry(), alphaArcMat);
+    vectorOverlayGroup.add(alphaArcLine);
+
+    const lblVecP = createLabelPlane('P', 0.9, 0.9, '#2563eb', 58);
+    const lblVecQ = createLabelPlane('Q', 0.9, 0.9, '#d97706', 58);
+    const lblVecR = createLabelPlane('R', 0.95, 0.95, '#059669', 60);
+    const lblAlphaBadge = createLabelPlane(
+      'α = 96.4°',
+      3.1,
+      0.95,
+      '#059669',
+      46,
+      '"JetBrains Mono", monospace',
+      'rgba(236, 253, 245, 0.94)',
+      '#059669'
+    );
+    vectorOverlayGroup.add(lblVecP, lblVecQ, lblVecR, lblAlphaBadge);
+
+    // ---------- 4E. Knot O, 3 Taut Strings & Hanging Weight Stacks P, Q, W ----------
+    const cordGroup = new THREE.Group();
+    labRoot.add(cordGroup);
+
+    const knotRing = createInkPart(
+      new THREE.CylinderGeometry(0.32, 0.32, 0.24, 24).rotateX(Math.PI / 2),
+      '#dce2ec',
+      { silhouetteWidth: 0.0018 }
+    );
+    cordGroup.add(knotRing);
+
+    const lblKnotO = createLabelPlane('O', 0.95, 0.95, INK_COLORS.ink, 58);
+    cordGroup.add(lblKnotO);
+
+    const cordMatLeft = new THREE.LineBasicMaterial({ color: '#1d4ed8' });
+    const cordMatRight = new THREE.LineBasicMaterial({ color: '#b45309' });
+    const cordMatCenter = new THREE.LineBasicMaterial({ color: INK_COLORS.ink });
+
+    const leftCordLine = new THREE.Line(new THREE.BufferGeometry(), cordMatLeft);
+    const rightCordLine = new THREE.Line(new THREE.BufferGeometry(), cordMatRight);
+    const centerCordLine = new THREE.Line(new THREE.BufferGeometry(), cordMatCenter);
+    cordGroup.add(leftCordLine, rightCordLine, centerCordLine);
+
+    function createSlottedHanger(accentHex, discFillHex, badgeText) {
+      const grp = new THREE.Group();
+
+      // Hook & vertical hanger rod
+      const rod = createInkPart(new THREE.CylinderGeometry(0.11, 0.11, 2.8, 14), '#cfd7e4', {
+        silhouetteWidth: 0.0012,
+      });
+      rod.position.y = -1.4;
+      grp.add(rod);
+
+      const basePlate = createInkPart(new THREE.CylinderGeometry(1.35, 1.35, 0.26, 28), accentHex, {
+        edgeThreshold: 30,
+        silhouetteWidth: 0.0016,
+      });
+      basePlate.position.y = -2.75;
+      grp.add(basePlate);
+
+      // Stackable slotted mass discs (scaled vertically with mass 50..250 g)
+      const stackMesh = createInkPart(new THREE.CylinderGeometry(1.26, 1.26, 1.0, 28), discFillHex, {
+        edgeThreshold: 30,
+        silhouetteWidth: 0.0016,
+      });
+      grp.add(stackMesh);
+
+      const tag = createLabelPlane(
+        badgeText,
+        3.4,
+        1.05,
+        '#ffffff',
+        44,
+        '"JetBrains Mono", monospace',
+        accentHex,
+        INK_COLORS.ink
+      );
+      tag.position.set(0, -3.75, 0.4);
+      grp.add(tag);
+
+      return {
+        group: grp,
+        setMass(grams, prefix) {
+          const h = 0.45 + ((grams - 50) / 200) * 1.75;
+          stackMesh.scale.set(1, h, 1);
+          stackMesh.position.y = -2.62 + h / 2;
+          updateLabelPlaneTexture(tag, `${prefix} = ${grams} g`, '#ffffff', accentHex, INK_COLORS.ink);
+        },
+      };
+    }
+
+    const hangerP = createSlottedHanger('#2563eb', '#bfdbfe', 'P = 120 g');
+    const hangerQ = createSlottedHanger('#d97706', '#fde68a', 'Q = 120 g');
+    const learnWeightW = createSlottedHanger('#1e293b', '#cbd5e1', 'W = 160 g');
+    labRoot.add(hangerP.group, hangerQ.group, learnWeightW.group);
+
+    // ---------- 4F. Practical Mode 3D Object Tray & 3 Draggable Unknown Objects ----------
+    const practicalGroup = new THREE.Group();
+    practicalGroup.visible = false;
+    labRoot.add(practicalGroup);
+
+    // Hook ring hanging at bottom of center cord in Practical Mode
+    const centerHookRing = createInkPart(
+      new THREE.TorusGeometry(0.35, 0.09, 12, 24),
+      '#cfd7e4',
+      { edges: false, silhouette: true, silhouetteWidth: 0.0014 }
+    );
+    practicalGroup.add(centerHookRing);
+
+    const dropGhost = createInkGhost(new THREE.BoxGeometry(3.6, 3.8, 2.8));
+    dropGhost.visible = false;
+    practicalGroup.add(dropGhost);
+
+    // Tray shelf cleanly below the Gravesande base feet
+    const trayShelfGeo = new THREE.BoxGeometry(31.5, 1.45, 7.6);
+    trayShelfGeo.translate(0, TRAY_TOP_Y - 0.725, 0);
+    practicalGroup.add(createInkPart(trayShelfGeo, '#eef1f6', { silhouetteWidth: 0.0018 }));
+
+    Object.entries(OBJECT_META).forEach(([key, meta]) => {
+      const pad = createInkPart(new THREE.BoxGeometry(7.8, 0.16, 6.0), '#dce2ec', {
+        silhouetteWidth: 0.0014,
+      });
+      pad.position.set(meta.trayX, TRAY_TOP_Y + 0.08, 0);
+      practicalGroup.add(pad);
+
+      const lbl = createLabelPlane(
+        meta.label,
+        7.2,
+        1.25,
+        INK_COLORS.ink,
+        46,
+        '"Noto Sans Bengali", sans-serif'
+      );
+      lbl.position.set(meta.trayX, TRAY_TOP_Y - 0.72, 3.86);
+      practicalGroup.add(lbl);
+    });
+
+    function createUnknownObjectMesh(kind) {
+      const grp = new THREE.Group();
+      const hook = createInkPart(new THREE.TorusGeometry(0.28, 0.08, 10, 20), '#cfd7e4', {
+        edges: false,
+        silhouette: true,
+        silhouetteWidth: 0.0014,
+      });
+      hook.position.y = 1.45;
+      grp.add(hook);
+
+      if (kind === 'brass_weight') {
+        const body = createInkPart(new THREE.CylinderGeometry(1.15, 1.32, 2.1, 8), '#f3d078', {
+          edgeThreshold: 24,
+          silhouetteWidth: 0.0020,
+        });
+        body.position.y = 0.2;
+        const neck = createInkPart(new THREE.CylinderGeometry(0.48, 0.65, 0.5, 16), '#e5be5c', {
+          silhouetteWidth: 0.0016,
+        });
+        neck.position.y = 1.25;
+        grp.add(body, neck);
+      } else if (kind === 'metal_sphere') {
+        const ball = createInkPart(new THREE.SphereGeometry(1.32, 36, 26), '#dce2ec', {
+          edges: false,
+          silhouette: true,
+          silhouetteWidth: 0.0022,
+        });
+        ball.position.y = 0.05;
+        grp.add(ball);
+      } else {
+        const block = createInkPart(new THREE.BoxGeometry(2.3, 2.2, 2.1), '#cbd5e1', {
+          edgeThreshold: 25,
+          silhouetteWidth: 0.0020,
+        });
+        block.position.y = 0.15;
+        grp.add(block);
+      }
+
+      const qBadge = createLabelPlane(
+        'W = ?',
+        2.5,
+        0.92,
+        '#ffffff',
+        46,
+        '"JetBrains Mono", monospace',
+        '#151822'
+      );
+      qBadge.position.set(0, -1.45, 0.8);
+      grp.add(qBadge);
+      grp.userData.qBadge = qBadge;
+
+      return grp;
+    }
+
+    const practicalParts = {
+      brass_weight: createUnknownObjectMesh('brass_weight'),
+      metal_sphere: createUnknownObjectMesh('metal_sphere'),
+      steel_block: createUnknownObjectMesh('steel_block'),
+    };
+
+    Object.entries(practicalParts).forEach(([key, grp]) => {
+      grp.userData.objectKey = key;
+      grp.traverse((node) => {
+        node.userData.objectKey = key;
+      });
+      practicalGroup.add(grp);
+    });
+
+    function getTrayRestPosition(key) {
+      return {
+        x: OBJECT_META[key].trayX,
+        y: TRAY_TOP_Y + 1.15,
+        z: 0,
+      };
+    }
+
+    // =========================================================================
+    // 5. Synchronization of 3D Physics, Protractor, Vectors & Readouts
+    // =========================================================================
+    let currentCenterHookPos = { x: 0, y: -6.5 };
+
+    function buildPulleyCordPoints(kx, ky, tanPt, cenPt, isLeft, dropBottomY) {
+      const pts = [new THREE.Vector3(kx, ky, 0), new THREE.Vector3(tanPt.x, tanPt.y, 0)];
+      const startAng = Math.atan2(tanPt.y - cenPt.y, tanPt.x - cenPt.x);
+      const endAng = isLeft ? Math.PI : 0;
+
+      // Wrap smoothly OVER top (+Y = PI/2) of pulley wheel
+      const arcSteps = 12;
+      for (let i = 1; i <= arcSteps; i++) {
+        const t = i / arcSteps;
+        const a = startAng + (endAng - startAng) * t;
+        pts.push(
+          new THREE.Vector3(
+            cenPt.x + Math.cos(a) * R_PULLEY,
+            cenPt.y + Math.sin(a) * R_PULLEY,
+            0
+          )
+        );
+      }
+      const outerX = isLeft ? cenPt.x - R_PULLEY : cenPt.x + R_PULLEY;
+      pts.push(new THREE.Vector3(outerX, dropBottomY, 0));
+      return pts;
+    }
+
+    function sync3DAndReadouts() {
+      const isLearn = state.mode === 'learn';
+      const eq = computeEquilibrium();
+      const mounts = computePulleyMounts(eq.knotX, eq.knotY, eq.theta1, eq.theta2);
+
+      learnWeightW.group.visible = isLearn;
+      practicalGroup.visible = !isLearn;
+
+      // Update Pulleys A & B positions & subtle rotation feedback
+      pulleyA.group.position.set(mounts.cenA.x, mounts.cenA.y, 0);
+      pulleyB.group.position.set(mounts.cenB.x, mounts.cenB.y, 0);
+      pulleyA.wheelGroup.rotation.z = (eq.P - 120) * 0.03;
+      pulleyB.wheelGroup.rotation.z = -(eq.Q - 120) * 0.03;
+
+      // Update Knot O & Strings
+      knotRing.position.set(eq.knotX, eq.knotY, 0);
+      lblKnotO.position.set(eq.knotX + 0.72, eq.knotY - 0.65, 0.22);
+
+      const leftHangerTopY = mounts.cenA.y - 8.2;
+      const rightHangerTopY = mounts.cenB.y - 8.2;
+      const centerCordBottomY = eq.knotY - 7.1;
+      currentCenterHookPos = { x: eq.knotX, y: centerCordBottomY };
+
+      leftCordLine.geometry.dispose();
+      leftCordLine.geometry = new THREE.BufferGeometry().setFromPoints(
+        buildPulleyCordPoints(eq.knotX, eq.knotY, mounts.tanA, mounts.cenA, true, leftHangerTopY)
+      );
+
+      rightCordLine.geometry.dispose();
+      rightCordLine.geometry = new THREE.BufferGeometry().setFromPoints(
+        buildPulleyCordPoints(eq.knotX, eq.knotY, mounts.tanB, mounts.cenB, false, rightHangerTopY)
+      );
+
+      centerCordLine.geometry.dispose();
+      centerCordLine.geometry = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(eq.knotX, eq.knotY, 0),
+        new THREE.Vector3(eq.knotX, centerCordBottomY, 0),
+      ]);
+
+      // Update Hangers P, Q & Learn Weight W
+      hangerP.group.position.set(mounts.cenA.x - R_PULLEY, leftHangerTopY, 0);
+      hangerQ.group.position.set(mounts.cenB.x + R_PULLEY, rightHangerTopY, 0);
+      hangerP.setMass(eq.P, 'P');
+      hangerQ.setMass(eq.Q, 'Q');
+
+      if (isLearn) {
+        learnWeightW.group.position.set(eq.knotX, centerCordBottomY, 0);
+        learnWeightW.setMass(eq.W, 'W');
+      } else {
+        centerHookRing.position.set(eq.knotX, centerCordBottomY - 0.25, 0);
+        dropGhost.position.set(eq.knotX, centerCordBottomY - 1.5, 0);
+        Object.keys(practicalParts).forEach((key) => {
+          if (dragState.kind === 'object' && dragState.objectKey === key) return;
+          const grp = practicalParts[key];
+          const isMounted = state.practical.mountedKey === key;
+          if (isMounted) {
+            grp.position.set(eq.knotX, centerCordBottomY - 1.65, 0);
+            grp.userData.qBadge.visible = true;
+          } else {
+            const rest = getTrayRestPosition(key);
+            grp.position.set(rest.x, rest.y, rest.z);
+            grp.userData.qBadge.visible = false;
+          }
+        });
+      }
+
+      // Update Protractor at Knot O:
+      // Align Protractor 0-deg (+X local axis) directly along Right String Q (angle = PI/2 - theta2)
+      // so Left String P (angle = PI/2 + theta1) lands exact at (theta1 + theta2) = alphaDeg on the scale!
+      const showProt =
+        state.viewMode === 'zoom' || (isLearn ? state.showProtractor : state.practical.showProtractor);
+      protractorMesh.visible = showProt && (isLearn || Boolean(state.practical.mountedKey));
+      protractorMesh.position.set(eq.knotX, eq.knotY, -0.60);
+      protractorMesh.rotation.z = Math.PI / 2 - eq.theta2;
+
+      // Update Vector Parallelogram on the White Paper
+      const showVectors = eq.valid;
+      vectorOverlayGroup.visible = showVectors;
+      if (showVectors) {
+        const maxForce = Math.max(eq.P, eq.Q, eq.W, 160);
+        const vScale = Math.min(0.0265, 4.25 / maxForce);
+        const u1x = -Math.sin(eq.theta1);
+        const u1y = Math.cos(eq.theta1);
+        const u2x = Math.sin(eq.theta2);
+        const u2y = Math.cos(eq.theta2);
+
+        const pDx = u1x * eq.P * vScale;
+        const pDy = u1y * eq.P * vScale;
+        const qDx = u2x * eq.Q * vScale;
+        const qDy = u2y * eq.Q * vScale;
+
+        arrowP.setVector(eq.knotX, eq.knotY, pDx, pDy);
+        arrowQ.setVector(eq.knotX, eq.knotY, qDx, qDy);
+
+        // Place P & Q labels cleanly beside each vector shaft inside the protractor's clear inner zone
+        lblVecP.position.set(
+          eq.knotX + pDx * 0.62 - u1y * 0.48,
+          eq.knotY + pDy * 0.62 + u1x * 0.48,
+          0.05
+        );
+        lblVecQ.position.set(
+          eq.knotX + qDx * 0.62 + u2y * 0.48,
+          eq.knotY + qDy * 0.62 - u2x * 0.48,
+          0.05
+        );
+
+        // Resultant R & Dashed Parallelogram & Angle Badge only revealed in Learn Mode!
+        arrowR.group.visible = isLearn;
+        dashParallelLine.visible = isLearn;
+        alphaArcLine.visible = isLearn;
+        lblVecR.visible = isLearn;
+        lblAlphaBadge.visible = isLearn;
+
+        if (isLearn) {
+          const rDx = pDx + qDx;
+          const rDy = pDy + qDy;
+          arrowR.setVector(eq.knotX, eq.knotY, rDx, rDy);
+          lblVecR.position.set(eq.knotX + rDx + 0.48, eq.knotY + rDy - 0.18, 0.05);
+
+          dashParallelLine.geometry.dispose();
+          dashParallelLine.geometry = new THREE.BufferGeometry().setFromPoints([
+            new THREE.Vector3(eq.knotX + pDx, eq.knotY + pDy, 0),
+            new THREE.Vector3(eq.knotX + rDx, eq.knotY + rDy, 0),
+            new THREE.Vector3(eq.knotX + qDx, eq.knotY + qDy, 0),
+          ]);
+          dashParallelLine.computeLineDistances();
+
+          // Angle arc between Right String (PI/2 - theta2) and Left String (PI/2 + theta1)
+          const rArc = 1.38;
+          const startA = Math.PI / 2 - eq.theta2;
+          const endA = Math.PI / 2 + eq.theta1;
+          const arcPts = [];
+          for (let i = 0; i <= 24; i++) {
+            const a = startA + ((endA - startA) * i) / 24;
+            arcPts.push(
+              new THREE.Vector3(eq.knotX + Math.cos(a) * rArc, eq.knotY + Math.sin(a) * rArc, 0.02)
+            );
+          }
+          alphaArcLine.geometry.dispose();
+          alphaArcLine.geometry = new THREE.BufferGeometry().setFromPoints(arcPts);
+
+          const midA = (startA + endA) / 2;
+          lblAlphaBadge.position.set(
+            eq.knotX + Math.cos(midA) * (rArc + 0.88),
+            eq.knotY + Math.sin(midA) * (rArc + 0.88),
+            0.08
+          );
+          updateLabelPlaneTexture(
+            lblAlphaBadge,
+            `α = ${eq.alphaDeg.toFixed(1)}°`,
+            '#059669',
+            'rgba(236, 253, 245, 0.94)',
+            '#059669'
+          );
+        }
+      }
+
+      // ---------- Update Learn Mode Panel UI ----------
+      valP.textContent = `${state.P} g`;
+      valQ.textContent = `${state.Q} g`;
+      valW.textContent = `${state.W} g`;
+      outP.textContent = `${state.P} g`;
+      outQ.textContent = `${state.Q} g`;
+      outWInline.textContent = `${state.W} g`;
+
+      if (isLearn) {
+        if (eq.valid) {
+          learnEqBanner.className = 'p04-status-banner is-valid';
+          learnEqText.textContent = `সাম্যাবস্থায় স্থির ✓ — মধ্যবর্তী কোণ α = ${eq.alphaDeg.toFixed(1)}°`;
+          badgeLearnAlpha.textContent = `α = ${eq.alphaDeg.toFixed(1)}°`;
+          outAlpha.textContent = `${eq.alphaDeg.toFixed(1)}°`;
+          outR.textContent = `${eq.R.toFixed(1)} g`;
+          outErr.textContent = `${eq.errPct.toFixed(1)}%`;
+          btnRecord.disabled = false;
+          hudStatusPill.textContent = 'সাম্যাবস্থা: R = W ✓';
+        } else {
+          learnEqBanner.className = 'p04-status-banner is-invalid';
+          learnEqText.textContent =
+            eq.reason === 'sum_too_small'
+              ? 'সাম্যাবস্থা সম্ভব নয়—P ও Q-এর যোগফল অবশ্যই W-এর চেয়ে বড় হতে হবে।'
+              : 'সাম্যাবস্থা সম্ভব নয়—P ও Q-এর পার্থক্য (|P − Q|) অবশ্যই W-এর চেয়ে ছোট হতে হবে।';
+          badgeLearnAlpha.textContent = 'অসাম্যাবস্থা';
+          outAlpha.textContent = '—';
+          outR.textContent = '—';
+          outErr.textContent = '—';
+          btnRecord.disabled = true;
+          hudStatusPill.textContent = 'সাম্যাবস্থা অসম্ভব ✕';
+        }
+      }
+
+      // ---------- Update Practical Mode Panel UI ----------
+      const p = state.practical;
+      const key = p.mountedKey;
+      valPracP.textContent = `${p.P} g`;
+      valPracQ.textContent = `${p.Q} g`;
+      pracGivenPQ.textContent = `${p.P}g , ${p.Q}g`;
+      pracSelectedName.textContent = key ? OBJECT_META[key].label : 'কোনোটি নয়';
+
+      pracPickBtns.forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.pick === key);
+      });
+
+      btnVerifyRecord.textContent = isCurrentPracticalRecorded()
+        ? '✓ ইতিমধ্যে রেকর্ড হয়েছে'
+        : '✓ যাচাই ও রেকর্ড করুন';
+
+      if (!isLearn) {
+        if (!key) {
+          pracEqBanner.className = 'p04-status-banner is-warn';
+          pracEqText.textContent = 'ট্রে থেকে একটি অজানা বস্তু ড্র্যাগ বা ট্যাপ করে মাঝের সুতায় ঝোলান।';
+          hudStatusPill.textContent = 'অজানা বস্তু ঝোলান';
+        } else if (!eq.valid) {
+          pracEqBanner.className = 'p04-status-banner is-invalid';
+          pracEqText.textContent =
+            eq.reason === 'sum_too_small'
+              ? 'সাম্যাবস্থা সম্ভব নয়—P ও Q-এর যোগফল অবশ্যই W-এর চেয়ে বড় হতে হবে।'
+              : 'সাম্যাবস্থা সম্ভব নয়—|P − Q| কমাতে P ও Q-এর মান কাছাকাছি আনুন।';
+          hudStatusPill.textContent = 'সাম্যাবস্থা অসম্ভব ✕';
+        } else {
+          pracEqBanner.className = 'p04-status-banner is-valid';
+          pracEqText.textContent = 'সাম্যাবস্থায় স্থির ✓ — "কোণ জুম ভিউ" দিয়ে চাঁদা থেকে α পড়ুন।';
+          hudStatusPill.textContent = `${OBJECT_META[key].label} · সাম্যাবস্থায় স্থির ✓`;
+        }
+      }
+    }
+
+    function renderLearnRecordsTable() {
+      const list = state.learnRecords;
+      btnClearLearnTable.hidden = list.length === 0;
+
+      if (list.length === 0) {
+        learnRecordsTbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="p04-table-empty">
+              এখনো কোনো পাঠ নেওয়া হয়নি। সাম্যাবস্থায় "পাঠ রেকর্ড করুন" বাটনে ক্লিক করুন।
+            </td>
+          </tr>
+        `;
+        outLearnAvgR.textContent = '—';
+        outLearnAvgW.textContent = '—';
+        return;
+      }
+
+      learnRecordsTbody.innerHTML = list
+        .map(
+          (row, idx) => `
+          <tr>
+            <td>পাঠ ${toBanglaDigits(idx + 1)}</td>
+            <td class="num">${row.P}</td>
+            <td class="num">${row.Q}</td>
+            <td class="num">${row.alpha.toFixed(1)}°</td>
+            <td class="num">${row.R.toFixed(1)} g</td>
+            <td class="num">${row.W} g</td>
+          </tr>
+        `
+        )
+        .join('');
+
+      const avgR = list.reduce((s, r) => s + r.R, 0) / list.length;
+      const avgW = list.reduce((s, r) => s + r.W, 0) / list.length;
+      outLearnAvgR.textContent = `${avgR.toFixed(1)} g`;
+      outLearnAvgW.textContent = `${avgW.toFixed(1)} g`;
+    }
+
+    function renderPracticalRecordsTable() {
+      const list = state.practical.records;
+      btnClearPracTable.hidden = list.length === 0;
+
+      if (list.length === 0) {
+        pracRecordsTbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="p04-table-empty">
+              এখনো কোনো যাচাইকৃত পাঠ নেই। চাঁদা থেকে α পড়ে সূত্র বসিয়ে যাচাই করুন।
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      pracRecordsTbody.innerHTML = list
+        .map(
+          (row, idx) => `
+          <tr>
+            <td>পাঠ ${toBanglaDigits(idx + 1)}</td>
+            <td>${row.objLabel}</td>
+            <td class="num">${row.P}g</td>
+            <td class="num">${row.Q}g</td>
+            <td class="num">${row.alpha.toFixed(1)}°</td>
+            <td class="num">${row.W.toFixed(1)} g</td>
+          </tr>
+        `
+        )
+        .join('');
+    }
+
+    function clearPracticalInputs(keepFeedback = false) {
+      [inPracAlpha, inPracW].forEach((el) => {
+        el.value = '';
+        el.classList.remove('is-invalid');
+      });
+      if (!keepFeedback) pracFeedback.hidden = true;
+    }
+
+    function showPracticalFeedback(msg, isSuccess = false, invalidInputs = []) {
+      [inPracAlpha, inPracW].forEach((el) => el.classList.remove('is-invalid'));
+      invalidInputs.forEach((el) => el && el.classList.add('is-invalid'));
+      pracFeedback.textContent = msg;
+      pracFeedback.className = `p04-feedback ${isSuccess ? 'is-success' : 'is-error'}`;
+      pracFeedback.hidden = false;
+    }
+
+    function mountPracticalObject(key) {
+      const p = state.practical;
+      const changed = p.mountedKey !== key;
+      p.mountedKey = key;
+      if (changed) {
+        clearPracticalInputs();
+      }
+      sync3DAndReadouts();
+      if (state.viewMode === 'zoom') animateCameraTo(getZoomCameraPose('zoom'));
+    }
+
+    // =========================================================================
+    // 6. Camera Smooth Transition & Locked Angle Zoom View
+    // =========================================================================
+    const cameraAnim = {
+      active: false,
+      targetPos: new THREE.Vector3(),
+      targetLook: new THREE.Vector3(),
+    };
+
+    function getZoomCameraPose(viewMode = state.viewMode) {
+      if (viewMode === 'full') return getDefaultCameraPose();
+      const eq = computeEquilibrium();
+      const isNarrow = window.innerWidth < 900;
+      const isGuideOpen = document.body.classList.contains('is-guide-open');
+
+      // Frame directly centered on Knot O & the semicircular Protractor with generous clearance
+      // above bottom-left Guide card & below top HUD pills!
+      if (isNarrow) {
+        const fy = eq.knotY + 1.0;
+        return {
+          position: [eq.knotX, fy, 19.5],
+          target: [eq.knotX, fy, -0.6],
+        };
+      }
+      const fy = isGuideOpen ? eq.knotY - 1.55 : eq.knotY + 1.1;
+      const fx = isGuideOpen ? eq.knotX - 2.6 : eq.knotX;
+      return {
+        position: [fx, fy, isGuideOpen ? 23.2 : 18.8],
+        target: [fx, fy, -0.6],
+      };
+    }
+
+    function animateCameraTo(pose) {
+      cameraAnim.targetPos.set(pose.position[0], pose.position[1], pose.position[2]);
+      cameraAnim.targetLook.set(pose.target[0], pose.target[1], pose.target[2]);
+      cameraAnim.active = true;
+    }
+
+    function syncZoomLock() {
+      const locked = state.viewMode !== 'full';
+      controls.enabled = !locked;
+      controls.enableRotate = !locked;
+      controls.enablePan = !locked;
+      controls.enableZoom = !locked;
+      canvas.style.cursor = locked ? 'default' : 'grab';
+    }
+
+    function updateViewButtonUI() {
+      allViewBtns.forEach((btn) => {
+        const active = btn.dataset.view === state.viewMode;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+    }
+
+    function setViewMode(nextMode = 'full') {
+      state.viewMode = nextMode === 'zoom' ? 'zoom' : 'full';
+      updateViewButtonUI();
+      syncZoomLock();
+      sync3DAndReadouts();
+      animateCameraTo(getZoomCameraPose(state.viewMode));
+    }
+
+    controls.addEventListener('start', () => {
+      cameraAnim.active = false;
+    });
+
+    canvas.addEventListener(
+      'dblclick',
+      (e) => {
+        if (state.viewMode !== 'full') {
+          e.stopImmediatePropagation();
+          return;
+        }
+        cameraAnim.active = false;
+        const pose = getDefaultCameraPose();
+        camera.position.set(pose.position[0], pose.position[1], pose.position[2]);
+        controls.target.set(pose.target[0], pose.target[1], pose.target[2]);
+        controls.update();
+      },
+      { capture: true }
+    );
+
+    // =========================================================================
+    // 7. 3D Pointer Drag & Tap for Practical Unknown Objects
+    // =========================================================================
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2();
+    const dragPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+    const dragHitPoint = new THREE.Vector3();
+
+    const dragState = {
+      kind: null, // null | 'object'
+      objectKey: null,
+      startWorld: new THREE.Vector3(),
+      startObjPos: new THREE.Vector3(),
+      startClientX: 0,
+      startClientY: 0,
+      movedPx: 0,
+    };
+
+    function updatePointerNDC(e) {
+      const rect = canvas.getBoundingClientRect();
+      pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    }
+
+    function getHitPracticalObject() {
+      if (state.mode !== 'practical') return null;
+      const roots = Object.values(practicalParts);
+      const hits = raycaster.intersectObjects(roots, true);
+      if (hits.length === 0) return null;
+      let node = hits[0].object;
+      while (node && !node.userData.objectKey) {
+        node = node.parent;
+      }
+      return node ? node.userData.objectKey : null;
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (state.viewMode !== 'full' || e.button !== 0) return;
+      updatePointerNDC(e);
+      raycaster.setFromCamera(pointerNDC, camera);
+      const hitKey = getHitPracticalObject();
+      if (!hitKey) return;
+
+      dragState.kind = 'object';
+      dragState.objectKey = hitKey;
+      dragState.startClientX = e.clientX;
+      dragState.startClientY = e.clientY;
+      dragState.movedPx = 0;
+      controls.enabled = false;
+      cameraAnim.active = false;
+      dragPlane.setFromNormalAndCoplanarPoint(new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 0, 0));
+      raycaster.ray.intersectPlane(dragPlane, dragHitPoint);
+      dragState.startWorld.copy(dragHitPoint);
+      dragState.startObjPos.copy(practicalParts[hitKey].position);
+      canvas.style.cursor = 'grabbing';
+
+      try {
+        canvas.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignore
+      }
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (state.viewMode !== 'full') {
+        canvas.style.cursor = 'default';
+        return;
+      }
+      updatePointerNDC(e);
+      raycaster.setFromCamera(pointerNDC, camera);
+
+      if (!dragState.kind) {
+        const hitKey = getHitPracticalObject();
+        canvas.style.cursor = hitKey ? 'grab' : 'grab';
+        return;
+      }
+
+      dragState.movedPx = Math.max(
+        dragState.movedPx,
+        Math.hypot(e.clientX - dragState.startClientX, e.clientY - dragState.startClientY)
+      );
+
+      if (raycaster.ray.intersectPlane(dragPlane, dragHitPoint)) {
+        const part = practicalParts[dragState.objectKey];
+        part.position.x = dragState.startObjPos.x + (dragHitPoint.x - dragState.startWorld.x);
+        part.position.y = dragState.startObjPos.y + (dragHitPoint.y - dragState.startWorld.y);
+        const distToHook = Math.hypot(
+          part.position.x - currentCenterHookPos.x,
+          part.position.y - (currentCenterHookPos.y - 1.5)
+        );
+        dropGhost.visible = distToHook < 6.8;
+      }
+    });
+
+    function finishPointerDrag(e) {
+      if (!dragState.kind) return;
+      const key = dragState.objectKey;
+      const part = practicalParts[key];
+      const distToHook = Math.hypot(
+        part.position.x - currentCenterHookPos.x,
+        part.position.y - (currentCenterHookPos.y - 1.5)
+      );
+      dropGhost.visible = false;
+
+      if (dragState.movedPx < 8 || distToHook < 6.8) {
+        mountPracticalObject(key);
+      } else {
+        if (state.practical.mountedKey === key) {
+          state.practical.mountedKey = null;
+        }
+        sync3DAndReadouts();
+      }
+
+      dragState.kind = null;
+      dragState.objectKey = null;
+      syncZoomLock();
+
+      if (e && canvas.hasPointerCapture?.(e.pointerId)) {
+        try {
+          canvas.releasePointerCapture(e.pointerId);
+        } catch {
+          // Ignore
+        }
+      }
+    }
+
+    canvas.addEventListener('pointerup', finishPointerDrag);
+    canvas.addEventListener('pointercancel', finishPointerDrag);
+
+    // =========================================================================
+    // 8. UI Control Events & Practical Verification + Completion Modal
+    // =========================================================================
+    sliderP.addEventListener('input', () => {
+      state.P = parseInt(sliderP.value, 10);
+      sync3DAndReadouts();
+      if (state.viewMode === 'zoom') animateCameraTo(getZoomCameraPose('zoom'));
+      guide?.refresh();
+    });
+
+    sliderQ.addEventListener('input', () => {
+      state.Q = parseInt(sliderQ.value, 10);
+      sync3DAndReadouts();
+      if (state.viewMode === 'zoom') animateCameraTo(getZoomCameraPose('zoom'));
+      guide?.refresh();
+    });
+
+    sliderW.addEventListener('input', () => {
+      state.W = parseInt(sliderW.value, 10);
+      sync3DAndReadouts();
+      if (state.viewMode === 'zoom') animateCameraTo(getZoomCameraPose('zoom'));
+      guide?.refresh();
+    });
+
+    chkLearnProtractor.addEventListener('change', () => {
+      state.showProtractor = chkLearnProtractor.checked;
+      sync3DAndReadouts();
+    });
+
+    allViewBtns.forEach((btn) => {
+      btn.addEventListener('click', () => setViewMode(btn.dataset.view));
+    });
+
+    btnRecord.addEventListener('click', () => {
+      const eq = computeEquilibrium();
+      if (!eq.valid) return;
+      state.learnRecords.push({
+        P: eq.P,
+        Q: eq.Q,
+        alpha: eq.alphaDeg,
+        R: eq.R,
+        W: eq.W,
+      });
+      renderLearnRecordsTable();
+    });
+
+    btnClearLearnTable.addEventListener('click', () => {
+      state.learnRecords = [];
+      renderLearnRecordsTable();
+    });
+
+    // Practical Mode Events
+    btnNewObjects.addEventListener('click', () => {
+      randomizePracticalTargets();
+      sliderPracP.value = String(state.practical.P);
+      sliderPracQ.value = String(state.practical.Q);
+      clearPracticalInputs();
+      sync3DAndReadouts();
+      if (state.viewMode === 'zoom') setViewMode('full');
+    });
+
+    pracPickBtns.forEach((btn) => {
+      btn.addEventListener('click', () => mountPracticalObject(btn.dataset.pick));
+    });
+
+    sliderPracP.addEventListener('input', () => {
+      state.practical.P = parseInt(sliderPracP.value, 10);
+      sync3DAndReadouts();
+      if (state.viewMode === 'zoom') animateCameraTo(getZoomCameraPose('zoom'));
+    });
+
+    sliderPracQ.addEventListener('input', () => {
+      state.practical.Q = parseInt(sliderPracQ.value, 10);
+      sync3DAndReadouts();
+      if (state.viewMode === 'zoom') animateCameraTo(getZoomCameraPose('zoom'));
+    });
+
+    btnVerifyRecord.addEventListener('click', () => {
+      const p = state.practical;
+      const key = p.mountedKey;
+      if (!key) {
+        showPracticalFeedback('প্রথমে ট্রে থেকে একটি অজানা বস্তু মাঝের সুতায় ঝোলান।');
+        return;
+      }
+
+      if (isCurrentPracticalRecorded()) {
+        showPracticalFeedback(
+          'এই পাঠটি ইতিমধ্যে রেকর্ড করা হয়েছে। নতুন পাঠ নিতে অন্য বস্তু বা "নতুন বস্তু" বাটনে ক্লিক করুন।'
+        );
+        return;
+      }
+
+      const eq = computeEquilibrium();
+      if (!eq.valid) {
+        showPracticalFeedback(
+          'যন্ত্রটি এখনো সাম্যাবস্থায় নেই! P ও Q স্লাইডার বাড়িয়ে সাম্যাবস্থায় আনুন যেন P + Q > W হয়।'
+        );
+        return;
+      }
+
+      const userAlpha = parseLocalizedNumber(inPracAlpha.value);
+      const userW = parseLocalizedNumber(inPracW.value);
+
+      if (Number.isNaN(userAlpha) || Number.isNaN(userW)) {
+        showPracticalFeedback('অনুগ্রহ করে কোণ α এবং নির্ণীত ভর W—উভয় ঘরেই সঠিক সংখ্যা লিখুন।');
+        return;
+      }
+
+      // Step 1: Check angle alpha (±1° tolerance on reading protractor)
+      if (Math.abs(userAlpha - eq.alphaDeg) > 1.0 + 1e-6) {
+        showPracticalFeedback(
+          'মধ্যবর্তী কোণ (α) পড়া সঠিক হয়নি। "কোণ জুম ভিউ" চালু করে দেখুন বাম সুতা (P) চাঁদার কোন দাগের ওপর দিয়ে গেছে (±1° সীমার মধ্যে লিখুন)।',
+          false,
+          [inPracAlpha]
+        );
+        return;
+      }
+
+      // Step 2: Check calculated W (±0.5 g fixed formula tolerance, zero % tolerance!)
+      // Accept ±0.5 g against exact formula evaluated at the student's verified protractor angle OR true W
+      const radFromUser = (userAlpha * Math.PI) / 180;
+      const expectedWFromUserAlpha = Math.sqrt(
+        Math.max(0, p.P * p.P + p.Q * p.Q + 2 * p.P * p.Q * Math.cos(radFromUser))
+      );
+      const trueW = p.weights[key];
+
+      const matchesFormula = Math.abs(userW - expectedWFromUserAlpha) <= 0.5 + 1e-6;
+      const matchesTrueW = Math.abs(userW - trueW) <= 0.5 + 1e-6;
+
+      if (!matchesFormula && !matchesTrueW) {
+        showPracticalFeedback(
+          `অজানা ভর (W)-এর সূত্রের হিসাব ঠিক হয়নি — আপনার পড়া কোণ α = ${userAlpha}° বসিয়ে √(P² + Q² + 2PQ cos α) সূত্র দিয়ে (±0.5 g সীমার মধ্যে) আবার হিসাব করুন।`,
+          false,
+          [inPracW]
+        );
+        return;
+      }
+
+      // Verified! Record & display Congratulations Modal
+      p.records.push({
+        roundId: p.roundId,
+        objKey: key,
+        objLabel: OBJECT_META[key].label,
+        P: p.P,
+        Q: p.Q,
+        alpha: userAlpha,
+        W: userW,
+      });
+      renderPracticalRecordsTable();
+      sync3DAndReadouts();
+      showPracticalFeedback(
+        'অভিনন্দন! কোণ ও ভরের হিসাব সঠিক হয়েছে এবং পাঠটি খাতায় রেকর্ড করা হয়েছে ✓',
+        true
+      );
+      showCompletionModal({
+        labTitle: 'P-04: ভেক্টর সামান্তরিক সূত্র (গ্রেভস্যান্ডের যন্ত্র)',
+        resultSummary: `বস্তু: ${OBJECT_META[key].label} · P = ${p.P} g, Q = ${p.Q} g, α = ${userAlpha}° · নির্ণীত ভর W = ${userW.toFixed(1)} g (প্রকৃত: ${trueW} g)`,
+        nextLabUrl: '../p05-spring/index.html',
+        nextLabTitle: 'P-05: স্প্রিং ধ্রুবক নির্ণয়',
+      });
+    });
+
+    btnClearPracTable.addEventListener('click', () => {
+      state.practical.records = [];
+      pracFeedback.hidden = true;
+      renderPracticalRecordsTable();
+      sync3DAndReadouts();
+    });
+
+    function applyModeChange(newMode) {
+      state.mode = newMode;
+      state.viewMode = 'full';
+      updateViewButtonUI();
+      syncZoomLock();
+
+      if (newMode === 'learn') {
+        paneLearn.hidden = false;
+        panePractical.hidden = true;
+      } else {
+        paneLearn.hidden = true;
+        panePractical.hidden = false;
+        randomizePracticalTargets();
+        sliderPracP.value = String(state.practical.P);
+        sliderPracQ.value = String(state.practical.Q);
+        clearPracticalInputs();
+      }
+
+      sync3DAndReadouts();
+      animateCameraTo(getDefaultCameraPose());
+    }
+
+    // =========================================================================
+    // 9. Reusable Welcome Modal, Mode Switcher & 7-Step Guided Tour
+    // =========================================================================
+    function ensureGuideView(targetView = 'full') {
+      if (state.viewMode !== targetView) {
+        setViewMode(targetView);
+      } else {
+        animateCameraTo(getZoomCameraPose(targetView));
+      }
+    }
+
+    guide = initLabGuide({
+      labName: 'ভেক্টর সামান্তরিক সূত্র (গ্রেভস্যান্ডের যন্ত্র)',
+      stage: shell.stage,
+      panel,
+      learnPane: paneLearn,
+      practicalPane: panePractical,
+      onModeChange: applyModeChange,
+      onGuideStart: () => {
+        if (state.viewMode === 'full') animateCameraTo(getDefaultCameraPose());
+      },
+      onGuideClose: () => {
+        if (state.mode === 'learn' && state.viewMode === 'full') {
+          animateCameraTo(getDefaultCameraPose());
+        }
+      },
+      steps: [
+        {
+          title: 'গ্রেভস্যান্ডের যন্ত্র পরিচিতি',
+          getBody: () =>
+            'খাড়া বোর্ডের ওপর সাদা কাগজ পিন দিয়ে আটকানো এবং দুই কোণে দুটি ঘর্ষণহীন কপিকল (A ও B) বসানো আছে। তিনটি সুতা গাঁট O-তে মিলিত হয়ে বামে জানা ভর P, ডানে জানা ভর Q এবং মাঝে নিচে ভর W ঝোলানো রয়েছে।',
+          tip: null,
+          onEnter: () => ensureGuideView('full'),
+        },
+        {
+          title: 'ভর পরিবর্তন ও সাম্যাবস্থা পর্যবেক্ষণ',
+          getBody: () =>
+            'ডান পাশের স্লাইডার দিয়ে P ও Q-এর ভর বদলে দেখুন—টান পরিবর্তনের সাথে সাথে গাঁট O নতুন অবস্থানে সরে গিয়ে স্বয়ংক্রিয়ভাবে সাম্যাবস্থায় স্থির হয়।',
+          tip: () => {
+            const eq = computeEquilibrium();
+            return eq.valid
+              ? {
+                  kind: 'success',
+                  text: `✓ সাম্যাবস্থায় স্থির: P = ${eq.P} g, Q = ${eq.Q} g, W = ${eq.W} g (α = ${eq.alphaDeg.toFixed(1)}°)`,
+                }
+              : {
+                  kind: 'warn',
+                  text: 'সাম্যাবস্থা ফিরিয়ে আনতে P ও Q-এর মান বাড়ান যেন P + Q > W হয়।',
+                };
+          },
+          highlightSelector: '#group-learn-pq',
+          onEnter: () => ensureGuideView('full'),
+        },
+        {
+          title: 'কোণ জুম ভিউ ও চাঁদার ব্যবহার',
+          getBody: () =>
+            'সুতা দুটির মধ্যবর্তী কোণ নিখুঁতভাবে পড়ার জন্য এখন "কোণ জুম ভিউ" চালু করা হয়েছে। চাঁদার কেন্দ্র গাঁট O-তে এবং ০° রেখা ডান সুতা (Q) বরাবর বসানো রয়েছে।',
+          tip: {
+            kind: 'info',
+            text: 'বাম সুতা (P) চাঁদার যে ডিগ্রি দাগের ওপর দিয়ে গেছে সেটিই দুই সুতার মধ্যবর্তী কোণ α।',
+          },
+          onEnter: () => {
+            state.showProtractor = true;
+            chkLearnProtractor.checked = true;
+            ensureGuideView('zoom');
+            if (window.innerWidth < 900) {
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+          },
+        },
+        {
+          title: 'মধ্যবর্তী কোণ (α) ও সন্নিহিত বাহু',
+          getBody: () => {
+            const eq = computeEquilibrium();
+            if (!eq.valid) {
+              return 'স্লাইডার সামঞ্জস্য করে প্রথমে P + Q > W শর্তে সাম্যাবস্থা আনুন।';
+            }
+            return `জুম করা চাঁদায় দেখুন—ডান সুতা ০°-এ এবং বাম সুতা ${eq.alphaDeg.toFixed(1)}° দাগে রয়েছে, তাই α = ${eq.alphaDeg.toFixed(1)}°। কাগজের ওপর নীল তীর P = ${eq.P} g এবং অ্যাম্বার তীর Q = ${eq.Q} g সামান্তরিকের দুটি সন্নিহিত বাহু তৈরি করেছে।`;
+          },
+          tip: () => {
+            const eq = computeEquilibrium();
+            return {
+              kind: 'info',
+              text: eq.valid ? `বর্তমান মধ্যবর্তী কোণ: α = ${eq.alphaDeg.toFixed(1)}°` : 'সাম্যাবস্থা নেই',
+            };
+          },
+          highlightSelector: '#card-out-alpha',
+          onEnter: () => ensureGuideView('zoom'),
+        },
+        {
+          title: 'সামান্তরিকের কর্ণ ও লব্ধি ভেক্টর (R)',
+          getBody: () => {
+            const eq = computeEquilibrium();
+            const rTxt = eq.valid ? `${eq.R.toFixed(1)} g` : '—';
+            return `ড্যাশড রেখা দিয়ে সামান্তরিকটি পূর্ণ করলে এর সবুজ কর্ণ R (${rTxt}) ঠিক খাড়া ওপরের দিকে ক্রিয়া করে এবং নিচের দিকে ঝুলন্ত ভর W (${state.W} g)-কে সম্পূর্ণ ভারসাম্যে রাখে।`;
+          },
+          tip: {
+            kind: 'success',
+            text: 'সাম্যাবস্থার শর্ত অনুযায়ী: ওপরের লব্ধি বল R = নিচের ওজন W।',
+          },
+          highlightSelector: '#card-out-r',
+          onEnter: () => ensureGuideView('zoom'),
+        },
+        {
+          title: 'সূত্রে মান বসিয়ে অজানা ভর হিসাব',
+          getBody: () => {
+            const eq = computeEquilibrium();
+            if (!eq.valid) return 'হিসাব দেখতে প্রথমে P + Q > W শর্তে সাম্যাবস্থা আনুন।';
+            const cosVal = Math.cos(eq.alphaRad).toFixed(3);
+            return `সূত্র: W = √(${eq.P}² + ${eq.Q}² + 2×${eq.P}×${eq.Q}×cos ${eq.alphaDeg.toFixed(1)}°) = √(${eq.P * eq.P} + ${eq.Q * eq.Q} + ${2 * eq.P * eq.Q}×(${cosVal})) = ${eq.R.toFixed(1)} g।`;
+          },
+          tip: () => {
+            const eq = computeEquilibrium();
+            return {
+              kind: 'success',
+              text: eq.valid
+                ? `নির্ণীত লব্ধি R = ${eq.R.toFixed(1)} g এবং প্রকৃত W = ${eq.W} g (ত্রুটি: ${eq.errPct.toFixed(1)}%)`
+                : 'সাম্যাবস্থা প্রয়োজন',
+            };
+          },
+          highlightSelector: '#card-out-r, #card-out-err',
+          onEnter: () => ensureGuideView('zoom'),
+        },
+        {
+          title: 'খাতায় পাঠ রেকর্ড ও প্র্যাকটিক্যাল পরীক্ষা',
+          getBody: () =>
+            '"পাঠ রেকর্ড করুন" বাটনে চেপে বর্তমান পাঠটি নিচের ছকে সংরক্ষণ করুন। ভিন্ন ভিন্ন P ও Q নিয়ে একাধিক পাঠ রেকর্ড করার পর নিচে "এবার প্র্যাকটিক্যাল সম্পন্ন করো →" চেপে নিজে অজানা ভর নির্ণয় করুন!',
+          tip: {
+            kind: 'info',
+            text: 'প্র্যাকটিক্যাল মোডে ৩টি অজানা বস্তুর ভর চাঁদা ও সূত্রের সাহায্যে বের করতে পারবেন।',
+          },
+          highlightSelector: '#btn-record',
+          onEnter: () => ensureGuideView('full'),
+        },
+      ],
+    });
+
+    function resetLabState() {
+      state.P = DEFAULTS.P;
+      state.Q = DEFAULTS.Q;
+      state.W = DEFAULTS.W;
+      state.showProtractor = DEFAULTS.showProtractor;
+      state.viewMode = 'full';
+
+      sliderP.value = String(DEFAULTS.P);
+      sliderQ.value = String(DEFAULTS.Q);
+      sliderW.value = String(DEFAULTS.W);
+      chkLearnProtractor.checked = DEFAULTS.showProtractor;
+
+      if (state.mode === 'practical') {
+        randomizePracticalTargets();
+        sliderPracP.value = String(state.practical.P);
+        sliderPracQ.value = String(state.practical.Q);
+        clearPracticalInputs();
+      }
+
+      updateViewButtonUI();
+      syncZoomLock();
+      sync3DAndReadouts();
+      animateCameraTo(getDefaultCameraPose());
+    }
+
+    // Sync paper & protractor contrast on Light/Dark theme switch
+    function syncThemeMaterials() {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      paperMat.color.set(isDark ? '#1e2434' : '#ffffff');
+      cordMatCenter.color.set(isDark ? '#cbd5e1' : INK_COLORS.ink);
+      cordMatLeft.color.set(isDark ? '#60a5fa' : '#1d4ed8');
+      cordMatRight.color.set(isDark ? '#fbbf24' : '#b45309');
+      dashLineMat.color.set(isDark ? '#94a3b8' : '#475569');
+      updateLabelPlaneTexture(lblKnotO, 'O', isDark ? '#f1f5f9' : INK_COLORS.ink);
+      updateLabelPlaneTexture(lblVecP, 'P', isDark ? '#60a5fa' : '#2563eb');
+      updateLabelPlaneTexture(lblVecQ, 'Q', isDark ? '#fbbf24' : '#d97706');
+      updateLabelPlaneTexture(lblVecR, 'R', isDark ? '#34d399' : '#059669');
+      const oldMap = protractorMat.map;
+      protractorMat.map = buildProtractorTexture(isDark);
+      protractorMat.needsUpdate = true;
+      if (oldMap) oldMap.dispose();
+    }
+    syncThemeMaterials();
+
+    const themeObserver = new MutationObserver(() => syncThemeMaterials());
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+
+    window.addEventListener('resize', () => {
+      if (!dragState.kind) {
+        animateCameraTo(getZoomCameraPose(state.viewMode));
+      }
+    });
+
+    // =========================================================================
+    // 10. Initial Sync & Smooth Render Loop
+    // =========================================================================
+    renderLearnRecordsTable();
+    renderPracticalRecordsTable();
+    updateViewButtonUI();
+    syncZoomLock();
+    sync3DAndReadouts();
+
+    shell.startLoop((dt) => {
+      if (cameraAnim.active) {
+        const alpha = 1 - Math.exp(-8.5 * dt);
+        camera.position.lerp(cameraAnim.targetPos, alpha);
+        controls.target.lerp(cameraAnim.targetLook, alpha);
+        const posDist = camera.position.distanceTo(cameraAnim.targetPos);
+        const tgtDist = controls.target.distanceTo(cameraAnim.targetLook);
+        if (posDist < 0.01 && tgtDist < 0.01) {
+          camera.position.copy(cameraAnim.targetPos);
+          controls.target.copy(cameraAnim.targetLook);
+          cameraAnim.active = false;
+        }
+      }
+    });
+  </script>
+</body>
+</html>

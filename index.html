@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="bn">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>অ্যানালিটিকা ৩ডি ফিজিক্স ল্যাব — বাংলা ভার্চুয়াল পদার্থবিজ্ঞান গবেষণাগার</title>
+  <meta name="description"
+    content="ইন্টারঅ্যাক্টিভ ৩ডি ব্যবহারিক পদার্থবিজ্ঞান ল্যাব ও অধ্যায়ভিত্তিক সিমুলেশন — সম্পূর্ণ বাংলায়।">
+  <link rel="stylesheet" href="./core/analytica-theme.css">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('analytica-theme');
+        if (saved === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        } else {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+</head>
+
+<body class="blueprint-grid">
+  <header class="hub-header">
+    <div class="hub-brand">
+      <span class="hub-brand-mark" aria-hidden="true">৩ডি</span>
+      <h1 class="hub-brand-title">অ্যানালিটিকা 3D ফিজিক্স ল্যাব</h1>
+    </div>
+    <div class="lab-header-actions">
+      <button type="button" class="btn-header btn-theme" id="hub-theme-toggle" aria-label="ডার্ক মোড চালু করুন">
+        🌙 ডার্ক
+      </button>
+    </div>
+  </header>
+
+  <main class="hub-container">
+    <section class="hub-hero" aria-label="পরিচিতি">
+      <div class="hub-hero-text">
+        <span class="hub-eyebrow">বাংলা ভার্চুয়াল পদার্থবিজ্ঞান ল্যাব</span>
+        <h2>ত্রিমাত্রিক নকশায় পদার্থবিজ্ঞান অনুশীলন ও বিশ্লেষণ</h2>
+        <p>
+          ব্যবহারিক যন্ত্রপাতি ঘুরিয়ে দেখুন, সরাসরি পাঠ নিন এবং সূত্র ও তাৎক্ষণিক মানের মাধ্যমে প্রতিটি পরীক্ষা
+          হাতে-কলমে বুঝে নিন।
+        </p>
+      </div>
+      <div class="hub-stats">
+        <div class="hub-stat-box">
+          <span class="hub-stat-num">১৮টি</span>
+          <span class="hub-stat-label">মোট মডিউল</span>
+        </div>
+        <div class="hub-stat-box">
+          <span class="hub-stat-num" style="color: var(--green);">৫টি</span>
+          <span class="hub-stat-label">চালু রয়েছে</span>
+        </div>
+        <div class="hub-stat-box">
+          <span class="hub-stat-num" style="color: var(--brand-blue);">৩ডি</span>
+          <span class="hub-stat-label">ইন্টারঅ্যাক্টিভ</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="hub-tabs-bar">
+      <div class="hub-tabs" role="tablist" aria-label="ল্যাব বিভাগসমূহ">
+        <button type="button" class="hub-tab-btn is-active" id="tab-practical" role="tab" aria-selected="true"
+          aria-controls="panel-cards" data-tab="practical">
+          ব্যবহারিক ল্যাব (৮টি)
+        </button>
+        <button type="button" class="hub-tab-btn" id="tab-simulation" role="tab" aria-selected="false"
+          aria-controls="panel-cards" data-tab="simulation">
+          অধ্যায়ভিত্তিক সিমুলেশন (১০টি)
+        </button>
+      </div>
+      <span class="badge badge-blue" id="tab-summary-badge">মোট ৮টি ব্যবহারিক পরীক্ষা</span>
+    </div>
+
+    <section class="hub-grid" id="panel-cards" role="tabpanel" aria-labelledby="tab-practical"></section>
+  </main>
+
+  <script type="module">
+    const THEME_KEY = 'analytica-theme';
+
+    const PRACTICAL_LABS = [
+      {
+        code: 'P-01',
+        title: 'P-01: স্লাইড ক্যালিপার্স (গোলকের ব্যাস ও আয়তন নির্ণয়)',
+        desc: 'ভার্নিয়ার ধ্রুবক, যান্ত্রিক ত্রুটি, প্রধান ও ভার্নিয়ার স্কেলের পাঠ নিয়ে গোলকের সঠিক ব্যাস এবং আয়তন নির্ণয়।',
+        meta: 'পরিমাপ ও যন্ত্রপাতি',
+        status: 'ready',
+        href: './labs/p01-vernier/index.html',
+      },
+      {
+        code: 'P-02',
+        title: 'P-02: স্ক্রু গজ (তারের ব্যাস ও প্রস্থচ্ছেদের ক্ষেত্রফল নির্ণয়)',
+        desc: 'পিচ ও বৃত্তাকার স্কেলের সাহায্যে সরু তারের ব্যাস মেপে প্রস্থচ্ছেদের ক্ষেত্রফল হিসাব।',
+        meta: 'পরিমাপ ও যন্ত্রপাতি',
+        status: 'ready',
+        href: './labs/p02-screw-gauge/index.html',
+      },
+      {
+        code: 'P-03',
+        title: 'P-03: স্ফেরোমিটার (গোলীয় তলের বক্রতার ব্যাসার্ধ)',
+        desc: 'উত্তল বা অবতল লেন্সের তলের উচ্চতা পরিমাপ করে বক্রতার ব্যাসার্ধ নির্ণয়।',
+        meta: 'পরিমাপ ও যন্ত্রপাতি',
+        status: 'ready',
+        href: './labs/p03-spherometer/index.html',
+      },
+      {
+        code: 'P-04',
+        title: 'P-04: ভেক্টর সামান্তরিক সূত্র (গ্রেভস্যান্ডের যন্ত্র)',
+        desc: 'কপিকল ও ঝুলন্ত বাটখারার সাম্যাবস্থায় চাঁদার সাহায্যে কোণ মেপে ভেক্টর সামান্তরিক সূত্রে অজানা ভর নির্ণয়।',
+        meta: 'ভেক্টর ও বলবিদ্যা',
+        status: 'ready',
+        href: './labs/p04-parallelogram/index.html',
+      },
+      {
+        code: 'P-05',
+        title: 'P-05: স্প্রিং ধ্রুবক নির্ণয় (হুকের সূত্র)',
+        desc: 'ভর ঝুলিয়ে স্প্রিংয়ের দৈর্ঘ্য প্রসারণ পরিমাপ ও F–x লেখচিত্রের মাধ্যমে স্প্রিং ধ্রুবক নির্ণয়।',
+        meta: 'স্থিতিস্থাপকতা ও দোলন',
+        status: 'ready',
+        href: './labs/p05-spring/index.html',
+      },
+      {
+        code: 'P-06',
+        title: 'P-06: মিটার ব্রিজ (তারের আপেক্ষিক রোধ নির্ণয়)',
+        desc: 'হুইটস্টোন ব্রিজ নীতির সাহায্যে নিস্পন্দ বিন্দু খুঁজে অজানা রোধ ও আপেক্ষিক রোধ নির্ণয়।',
+        meta: 'চল তড়িৎ',
+        status: 'soon',
+      },
+      {
+        code: 'P-07',
+        title: 'P-07: অবতল দর্পণ ও উত্তল লেন্সের ফোকাস দূরত্ব',
+        desc: 'অপটিক্যাল বেঞ্চে বস্তু ও প্রতিবিম্বের দূরত্ব পরিমাপ করে ফোকাস দূরত্ব নির্ণয়।',
+        meta: 'জ্যামিতিক আলোকবিজ্ঞান',
+        status: 'soon',
+      },
+      {
+        code: 'P-08',
+        title: 'P-08: প্রিজম (ন্যূনতম বিচ্যুতি ও প্রতিসরাঙ্ক)',
+        desc: 'আপতন কোণ পরিবর্তনের মাধ্যমে ন্যূনতম বিচ্যুতি কোণ ও কাঁচের প্রতিসরাঙ্ক নির্ণয়।',
+        meta: 'জ্যামিতিক আলোকবিজ্ঞান',
+        status: 'soon',
+      },
+    ];
+
+    const CHAPTER_SIMULATIONS = [
+      {
+        code: 'S-01',
+        title: 'S-01: ভেক্টর যোজন ও নদী-নৌকা আপেক্ষিক বেগ',
+        desc: 'স্রোতের বেগ ও নৌকার দিক পরিবর্তন করে লব্ধি বেগ, সময় এবং ন্যূনতম দূরত্বে পারাপার বিশ্লেষণ।',
+        meta: 'ভেক্টর',
+        status: 'soon',
+      },
+      {
+        code: 'S-02',
+        title: 'S-02: প্রাসের গতি ও পাল্লা বিশ্লেষণ',
+        desc: 'নিক্ষেপণ কোণ ও আদি বেগের সাথে সর্বাধিক উচ্চতা, বিচরণকাল ও অনুভূমিক পাল্লার পরিবর্তন।',
+        meta: 'গতিবিদ্যা',
+        status: 'soon',
+      },
+      {
+        code: 'S-03',
+        title: 'S-03: রাস্তার ব্যাংকিং কোণ ও কেন্দ্রমুখী বল',
+        desc: 'বাঁকা পথে গাড়ির নিরাপদ বেগ, ব্যাংকিং কোণ এবং ঘর্ষণ বলের ত্রিমাত্রিক ভারসাম্য।',
+        meta: 'নিউটনিয়ান বলবিদ্যা',
+        status: 'soon',
+      },
+      {
+        code: 'S-04',
+        title: 'S-04: যান্ত্রিক শক্তির সংরক্ষণশীলতা',
+        desc: 'আনত তল ও বক্রপথে গতিশক্তি এবং বিভব শক্তির রূপান্তর ও মোট শক্তির নিত্যতা।',
+        meta: 'কাজ, শক্তি ও ক্ষমতা',
+        status: 'soon',
+      },
+      {
+        code: 'S-05',
+        title: 'S-05: কেপলারের সূত্র ও কৃত্রিম উপগ্রহের কক্ষপথ',
+        desc: 'উপগ্রহের উচ্চতা অনুযায়ী কক্ষীয় বেগ, আবর্তনকাল ও উপবৃত্তাকার কক্ষপথের ক্ষেত্রফল হার।',
+        meta: 'মহাকর্ষ ও অভিকর্ষ',
+        status: 'soon',
+      },
+      {
+        code: 'S-06',
+        title: 'S-06: তরঙ্গের উপরিপাতন ও স্থির তরঙ্গ',
+        desc: 'বিপরীতমুখী দুটি তরঙ্গের উপরিপাতনে নিস্পন্দ ও সুস্পন্দ বিন্দু এবং হারমোনিক সৃষ্টি।',
+        meta: 'তরঙ্গ',
+        status: 'soon',
+      },
+      {
+        code: 'S-07',
+        title: 'S-07: কার্নো ইঞ্জিন ও তাপগতিবিদ্যা চক্র',
+        desc: 'সমোষ্ণ ও রুদ্ধতাপীয় প্রক্রিয়ায় পিস্টনের চলন, চাপ-আয়তন লেখচিত্র এবং ইঞ্জিনের কর্মদক্ষতা।',
+        meta: 'তাপগতিবিদ্যা',
+        status: 'soon',
+      },
+      {
+        code: 'S-08',
+        title: 'S-08: ধারক ও বর্তনীতে চার্জিং বিশ্লেষণ',
+        desc: 'রোধ ও ধারকত্বের মান পরিবর্তন করে সময় ধ্রুবক ও ভোল্টেজ বৃদ্ধির লেখচিত্র পর্যবেক্ষণ।',
+        meta: 'স্থির ও চল তড়িৎ',
+        status: 'soon',
+      },
+      {
+        code: 'S-09',
+        title: 'S-09: তড়িৎচৌম্বক আবেশ ও এসি জেনারেটর',
+        desc: 'চৌম্বক ক্ষেত্রে কুণ্ডলীর ঘূর্ণন, ফ্লাক্স পরিবর্তন ও আবিষ্ট তড়িচ্চালক শক্তির সাইন তরঙ্গ।',
+        meta: 'তড়িৎচৌম্বক আবেশ',
+        status: 'soon',
+      },
+      {
+        code: 'S-10',
+        title: 'S-10: আলোর ব্যতিচার (দ্বি-চিড় পরীক্ষা)',
+        desc: 'তরঙ্গদৈর্ঘ্য ও চিড়ের ব্যবধান বদলে পর্দায় উজ্জ্বল ও অন্ধকার ডোরার প্রস্থ পরিমাপ।',
+        meta: 'ভৌত আলোকবিজ্ঞান',
+        status: 'soon',
+      },
+    ];
+
+    const themeBtn = document.getElementById('hub-theme-toggle');
+    const cardsContainer = document.getElementById('panel-cards');
+    const tabButtons = document.querySelectorAll('.hub-tab-btn');
+    const summaryBadge = document.getElementById('tab-summary-badge');
+
+    function getTheme() {
+      return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    }
+
+    function syncThemeUI(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      if (theme === 'dark') {
+        themeBtn.textContent = '☀️ লাইট';
+        themeBtn.setAttribute('aria-label', 'লাইট মোড চালু করুন');
+        themeBtn.title = 'লাইট মোড চালু করুন';
+      } else {
+        themeBtn.textContent = '🌙 ডার্ক';
+        themeBtn.setAttribute('aria-label', 'ডার্ক মোড চালু করুন');
+        themeBtn.title = 'ডার্ক মোড চালু করুন';
+      }
+    }
+
+    syncThemeUI(getTheme());
+
+    themeBtn.addEventListener('click', () => {
+      const next = getTheme() === 'dark' ? 'light' : 'dark';
+      try {
+        localStorage.setItem(THEME_KEY, next);
+      } catch (e) {
+        // Ignore storage errors
+      }
+      syncThemeUI(next);
+    });
+
+    function createCardHTML(item) {
+      const isReady = item.status === 'ready';
+      const badgeHTML = isReady
+        ? '<span class="badge badge-green">সক্রিয় ল্যাব</span>'
+        : '<span class="badge badge-soon">শীঘ্রই আসছে</span>';
+
+      const bodyHTML = `
+        <div>
+          <div class="lab-card-top">
+            <span class="lab-code">${item.code}</span>
+            ${badgeHTML}
+          </div>
+          <h3 class="lab-card-title" style="margin-top: 12px;">${item.title}</h3>
+          <p class="lab-card-desc">${item.desc}</p>
+        </div>
+        <div class="lab-card-footer">
+          <span class="lab-card-meta">${item.meta}</span>
+          ${isReady
+          ? '<span class="lab-card-cta">ল্যাব খুলুন →</span>'
+          : '<span class="lab-card-meta">নির্মাণাধীন</span>'}
+        </div>
+      `;
+
+      if (isReady) {
+        return `<a class="lab-card is-active" href="${item.href}">${bodyHTML}</a>`;
+      }
+      return `<article class="lab-card is-upcoming" aria-disabled="true">${bodyHTML}</article>`;
+    }
+
+    function renderTab(tabName) {
+      const isPractical = tabName === 'practical';
+      const list = isPractical ? PRACTICAL_LABS : CHAPTER_SIMULATIONS;
+
+      tabButtons.forEach((btn) => {
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-selected', String(active));
+      });
+
+      cardsContainer.setAttribute('aria-labelledby', isPractical ? 'tab-practical' : 'tab-simulation');
+      summaryBadge.textContent = isPractical
+        ? 'মোট ৮টি ব্যবহারিক পরীক্ষা · ৫টি প্রস্তুত'
+        : 'মোট ১০টি অধ্যায়ভিত্তিক সিমুলেশন';
+
+      cardsContainer.innerHTML = list.map(createCardHTML).join('');
+    }
+
+    tabButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        renderTab(btn.dataset.tab);
+      });
+    });
+
+    renderTab('practical');
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,2338 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>P-03: স্ফেরোমিটার — অ্যানালিটিকা ৩ডি ফিজিক্স ল্যাব</title>
+  <link rel="icon" href="data:,">
+  <meta name="description" content="স্ফেরোমিটারের সাহায্যে উত্তল ও অবতল গোলীয় তলের বক্রতার ব্যাসার্ধ ও ফোকাস দূরত্ব নির্ণয়ের ইন্টারঅ্যাক্টিভ ৩ডি ব্যবহারিক ল্যাব।">
+  <link rel="stylesheet" href="../../core/analytica-theme.css?v=2">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../../vendor/three/three.module.js",
+        "three/addons/": "../../vendor/three/addons/"
+      }
+    }
+  </script>
+  <style>
+    /* P-03 Specific Styles (Shared Mode Bar, Modal, Guide & Highlight live in analytica-theme.css) */
+    .p03-view-group {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .p03-view-btn {
+      padding: 7px 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--hairline-strong);
+      background-color: var(--surface);
+      color: var(--ink-2);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.25;
+      transition: all 0.15s ease;
+    }
+
+    .p03-view-btn:hover {
+      border-color: var(--brand-blue);
+      color: var(--ink);
+    }
+
+    .p03-view-btn.is-active[data-view="full"] {
+      background-color: var(--ink);
+      border-color: var(--ink);
+      color: var(--surface);
+      font-weight: 700;
+    }
+
+    .p03-view-btn.is-active[data-view="linear"],
+    .p03-view-btn.is-active[data-view="circular"] {
+      background-color: var(--green);
+      border-color: var(--green);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .p03-status-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--hairline);
+      background-color: var(--surface);
+    }
+
+    .p03-status-banner.is-touching {
+      border-color: var(--green);
+      background-color: var(--green-soft);
+      color: var(--green);
+    }
+
+    .p03-status-banner.is-open {
+      border-color: var(--amber);
+      background-color: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .p03-mini-btn {
+      flex-shrink: 0;
+      padding: 4px 8px;
+      border-radius: 4px;
+      border: 1px solid currentColor;
+      background: transparent;
+      color: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .p03-mini-btn:hover {
+      background-color: var(--surface);
+    }
+
+    .p03-seg-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .p03-seg-btn {
+      padding: 7px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--hairline-strong);
+      background-color: var(--surface);
+      color: var(--ink-2);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .p03-seg-btn:hover {
+      border-color: var(--brand-blue);
+      color: var(--ink);
+    }
+
+    .p03-seg-btn.is-active {
+      background-color: var(--blue-soft);
+      border-color: var(--brand-blue);
+      color: var(--brand-blue);
+      font-weight: 700;
+    }
+
+    .p03-table {
+      font-size: 11.5px;
+      min-width: 100%;
+    }
+
+    .p03-table th,
+    .p03-table td {
+      padding: 6px 5px;
+      white-space: nowrap;
+    }
+
+    .p03-table-empty {
+      padding: 14px 10px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+
+    .p03-avg-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .p03-hud-views {
+      pointer-events: auto;
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .p03-hud-btn {
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .p03-hud-btn:hover {
+      border-color: var(--brand-blue);
+      color: var(--brand-blue);
+    }
+
+    .p03-hud-btn.is-active[data-view="full"] {
+      background-color: var(--ink);
+      border-color: var(--ink);
+      color: var(--surface);
+    }
+
+    .p03-hud-btn.is-active[data-view="linear"],
+    .p03-hud-btn.is-active[data-view="circular"] {
+      background-color: var(--green);
+      border-color: var(--green);
+      color: #ffffff;
+    }
+
+    .p03-clear-link {
+      border: none;
+      background: transparent;
+      color: var(--red);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    .p03-clear-link:hover {
+      text-decoration: underline;
+    }
+
+    .p03-input-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .p03-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .p03-field.is-full {
+      grid-column: 1 / -1;
+    }
+
+    .p03-field label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+
+    .p03-input {
+      width: 100%;
+      height: 35px;
+      padding: 0 9px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--hairline-strong);
+      background-color: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .p03-input:focus {
+      border-color: var(--brand-blue);
+      box-shadow: 0 0 0 2px var(--blue-soft);
+    }
+
+    .p03-input.is-invalid {
+      border-color: var(--red);
+      background-color: var(--red-soft);
+    }
+
+    .p03-feedback {
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.5;
+      border: 1px solid transparent;
+    }
+
+    .p03-feedback.is-error {
+      background-color: var(--red-soft);
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .p03-feedback.is-success {
+      background-color: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .p03-obj-pills {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .p03-obj-pill {
+      padding: 7px 5px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--hairline-strong);
+      background-color: var(--surface);
+      color: var(--ink-2);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .p03-obj-pill:hover {
+      border-color: var(--brand-blue);
+      color: var(--ink);
+    }
+
+    .p03-obj-pill.is-active {
+      background-color: var(--blue-soft);
+      border-color: var(--brand-blue);
+      color: var(--brand-blue);
+      font-weight: 700;
+    }
+
+    .p03-verify-btn {
+      width: 100%;
+    }
+
+    .p03-subval {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-2);
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body class="lab-body">
+  <div id="app"></div>
+
+  <script type="module">
+    import {
+      THREE,
+      INK_COLORS,
+      initLabShell,
+      createInkPart,
+      createInkGhost,
+    } from '../../core/lab-shell.js';
+    import { initLabGuide, showCompletionModal, toBanglaDigits } from '../../core/lab-guide.js';
+
+    // =========================================================================
+    // 1. Physics Constants & Dual-Mode State (1 Three.js unit = 1 mm)
+    // =========================================================================
+    const PITCH_MM = 0.5;
+    const CIRCULAR_DIVS = 50;
+    const LC_MM = PITCH_MM / CIRCULAR_DIVS; // 0.01 mm
+
+    // Spherometer Vertical Coordinate System (Y-up, y = 0 at 3 leg tips plane)
+    const DISC_ZERO_Y = 20.0;        // Bottom rim of Circular Disc matches Linear Scale 0 mm when screw tip is at y = 0
+    const R_DISC = 8.4;
+    const R_DISC_INNER = 5.0;
+    const DISC_LIP_H = 0.40;
+    const DISC_HEIGHT = 1.00;
+    const SCALE_ANGLE_Y = -0.50 * Math.PI; // Exact 9 o'clock (-90 deg, z = 0) -> zero vertical parallax & ±5 ticks open!
+    const MAX_SCREW_MM = 4.80;
+    const MIN_SCREW_MM = -4.80;
+    const PRACTICAL_OPEN_Y = 4.70;
+    const TRAY_TOP_Y = -15.5;
+
+    const OBJECT_META = {
+      convex_deep: {
+        label: 'উত্তল কাচতল',
+        badge: 'গভীর উত্তল বক্রতা',
+        surfaceType: 'convex',
+        trayX: -14.5,
+      },
+      concave: {
+        label: 'অবতল কাচতল',
+        badge: 'অবতল বক্রতা',
+        surfaceType: 'concave',
+        trayX: 0.0,
+      },
+      convex_lens: {
+        label: 'উত্তল লেন্স',
+        badge: 'হালকা উত্তল বক্রতা',
+        surfaceType: 'convex',
+        trayX: 14.5,
+      },
+    };
+
+    const DEFAULTS = {
+      surfaceType: 'convex', // 'convex' | 'concave'
+      hMm: 2.34,
+      dMm: 40,
+      viewMode: 'full', // 'full' | 'linear' | 'circular'
+    };
+
+    const state = {
+      mode: 'learn', // 'learn' | 'practical'
+      surfaceType: DEFAULTS.surfaceType,
+      hMm: DEFAULTS.hMm,
+      dMm: DEFAULTS.dMm,
+      viewMode: DEFAULTS.viewMode,
+      learnRecords: [],
+      practical: {
+        roundId: 1,
+        givenD: 40,
+        dims: {
+          convex_deep: 2.86,
+          concave: 2.24,
+          convex_lens: 1.38,
+        },
+        mountedKey: null,
+        screwY: PRACTICAL_OPEN_Y,
+        records: [],
+      },
+    };
+
+    let guide = null;
+
+    function randomStep(minVal, maxVal, step = 0.01) {
+      const steps = Math.round((maxVal - minVal) / step);
+      return Number((minVal + Math.floor(Math.random() * (steps + 1)) * step).toFixed(2));
+    }
+
+    function randomizePracticalTargets() {
+      const dSteps = Math.floor(Math.random() * 9); // 36..44 mm
+      state.practical.roundId += 1;
+      state.practical.givenD = 36 + dSteps;
+      state.practical.dims = {
+        convex_deep: randomStep(2.15, 4.00, 0.01),
+        concave: randomStep(1.25, 3.60, 0.01),
+        convex_lens: randomStep(0.80, 2.00, 0.01),
+      };
+      state.practical.mountedKey = null;
+      state.practical.screwY = PRACTICAL_OPEN_Y;
+    }
+
+    function isCurrentPracticalRecorded() {
+      const p = state.practical;
+      if (!p.mountedKey) return false;
+      return p.records.some((r) => r.roundId === p.roundId && r.objKey === p.mountedKey);
+    }
+    randomizePracticalTargets();
+
+    function getActiveSurfaceType() {
+      if (state.mode === 'learn') return state.surfaceType;
+      const key = state.practical.mountedKey;
+      return key ? OBJECT_META[key].surfaceType : 'convex';
+    }
+
+    function getActiveDMm() {
+      return state.mode === 'learn' ? state.dMm : state.practical.givenD;
+    }
+
+    function getActiveTargetScrewY() {
+      if (state.mode === 'learn') {
+        return state.surfaceType === 'convex' ? state.hMm : -state.hMm;
+      }
+      const key = state.practical.mountedKey;
+      if (!key) return null;
+      const h = state.practical.dims[key];
+      return OBJECT_META[key].surfaceType === 'convex' ? h : -h;
+    }
+
+    function getActiveScrewY() {
+      if (state.mode === 'learn') {
+        return state.surfaceType === 'convex' ? state.hMm : -state.hMm;
+      }
+      return state.practical.screwY;
+    }
+
+    function parseLocalizedNumber(raw) {
+      if (raw === null || raw === undefined) return NaN;
+      const cleaned = String(raw)
+        .trim()
+        .replace(/[০-৯]/g, (ch) => String('০১২৩৪৫৬৭৮৯'.indexOf(ch)))
+        .replace(/−/g, '-')
+        .replace(/,/g, '.')
+        .replace(/\s+/g, '');
+      if (!cleaned) return NaN;
+      return Number(cleaned);
+    }
+
+    function computeSpherometerReadings() {
+      const screwY = getActiveScrewY();
+      const d = getActiveDMm();
+      const targetScrewY = getActiveTargetScrewY();
+      const isLearn = state.mode === 'learn';
+
+      // Magnitude h from flat 0-plane (mm)
+      const absH = Math.round(Math.abs(screwY) * 100) / 100;
+      const halfMmSteps = Math.floor(absH / PITCH_MM + 1e-6);
+      const L = Number((halfMmSteps * PITCH_MM).toFixed(1));
+      const rem = Math.max(0, absH - L);
+      const C = Math.round(rem / LC_MM) % CIRCULAR_DIVS;
+      const signDir = screwY >= 0 ? 1 : -1;
+
+      const effectiveH = Math.max(0.01, absH);
+      const Rmm = (d * d) / (6 * effectiveH) + effectiveH / 2;
+      const Rcm = Rmm / 10;
+      const fcm = Rcm / 2;
+
+      const isTouching = isLearn
+        ? true
+        : targetScrewY !== null && Math.abs(screwY - targetScrewY) <= 0.012;
+
+      return {
+        screwY,
+        signDir,
+        L,
+        C,
+        hMm: absH,
+        dMm: d,
+        Rmm,
+        Rcm,
+        fcm,
+        isTouching,
+      };
+    }
+
+    function getDefaultCameraPose() {
+      const isNarrow = window.innerWidth < 900;
+      const isGuideOpen = document.body.classList.contains('is-guide-open');
+      if (state.mode === 'practical') {
+        return isNarrow
+          ? { position: [-8.0, 20.0, 102.0], target: [-0.5, 2.5, 0.0] }
+          : { position: [-8.5, 22.0, 90.0], target: [-0.5, 3.2, 0.0] };
+      }
+      if (isNarrow) {
+        return isGuideOpen
+          ? { position: [-8.0, 23.0, 88.0], target: [-0.5, 9.5, 0.0] }
+          : { position: [-8.0, 23.0, 86.0], target: [-0.5, 9.5, 0.0] };
+      }
+      if (isGuideOpen) {
+        return { position: [-8.5, 24.5, 80.0], target: [-0.5, 9.2, 0.0] };
+      }
+      return { position: [-8.5, 24.5, 76.0], target: [-0.5, 9.8, 0.0] };
+    }
+
+    // =========================================================================
+    // 2. Initialize Analytica 3D Lab Shell
+    // =========================================================================
+    const initialPose = getDefaultCameraPose();
+    const shell = initLabShell({
+      title: 'P-03: স্ফেরোমিটার (গোলীয় তলের বক্রতার ব্যাসার্ধ নির্ণয়)',
+      backHref: '../../index.html',
+      camera: {
+        fov: 38,
+        near: 0.1,
+        far: 260,
+        position: initialPose.position,
+        target: initialPose.target,
+      },
+      controls: {
+        minDistance: 6.0,
+        maxDistance: 125.0,
+        enablePan: true,
+      },
+      onReset: () => resetLabState(),
+    });
+
+    const { scene, camera, controls, panel, hudTop, canvas } = shell;
+
+    // =========================================================================
+    // 3. Build Dual-Mode Control Panel UI (100% Bangla)
+    // =========================================================================
+    hudTop.innerHTML = `
+      <div class="p03-hud-views" role="group" aria-label="ক্যামেরা ভিউ বাটন">
+        <button type="button" class="stage-pill p03-hud-btn is-active" id="hud-view-full" data-view="full">
+          🔭 পূর্ণ দৃশ্য
+        </button>
+        <button type="button" class="stage-pill p03-hud-btn" id="hud-view-linear" data-view="linear">
+          📏 রৈখিক স্কেল জুম
+        </button>
+        <button type="button" class="stage-pill p03-hud-btn" id="hud-view-circular" data-view="circular">
+          🔍 বৃত্তাকার স্কেল জুম
+        </button>
+      </div>
+      <span class="stage-pill" id="hud-touch-pill">তল স্পর্শ করেছে ✓</span>
+    `;
+
+    panel.innerHTML = `
+      <!-- ===================== LEARN MODE ===================== -->
+      <div class="lab-mode-pane" id="pane-learn">
+        <section class="panel-section">
+          <h2 class="section-heading">
+            <span>যন্ত্রের ধ্রুবক ও সূত্র</span>
+            <span class="badge badge-blue">LC = 0.01 mm</span>
+          </h2>
+          <div class="formula-card">
+            <div class="formula-title">উচ্চতা, বক্রতার ব্যাসার্ধ ও ফোকাস দূরত্বের সূত্র</div>
+            <div class="formula-expr">h = L + (C × LC)</div>
+            <div class="formula-expr">R = (d² / 6h) + (h / 2) , f = R / 2</div>
+            <div class="formula-note">
+              এখানে পিচ = ০.৫ mm, বৃত্তাকার ভাগ = ৫০, তাই লঘিষ্ঠ গণন LC = 0.01 mm।
+            </div>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <h2 class="section-heading">
+            <span>সিমুলেশন নিয়ন্ত্রণ</span>
+            <span class="badge badge-green">পিচ = ০.৫ মিমি, ভাগ = ৫০</span>
+          </h2>
+
+          <div class="control-group" id="group-learn-surface">
+            <div class="control-label-row">
+              <label>গোলীয় তলের ধরন</label>
+              <span class="control-value" id="val-surface-mode">উত্তল তল</span>
+            </div>
+            <div class="p03-seg-row" role="group" aria-label="তলের ধরন নির্বাচন">
+              <button type="button" class="p03-seg-btn is-active" id="btn-surface-convex" data-surface="convex">
+                উত্তল তল (Convex)
+              </button>
+              <button type="button" class="p03-seg-btn" id="btn-surface-concave" data-surface="concave">
+                অবতল তল (Concave)
+              </button>
+            </div>
+          </div>
+
+          <div class="control-group" id="group-learn-h">
+            <div class="control-label-row">
+              <label for="slider-h">উচ্চতা / গভীরতা (h)</label>
+              <span class="control-value" id="val-h">2.34 mm</span>
+            </div>
+            <input
+              type="range"
+              id="slider-h"
+              class="lab-slider"
+              min="0.50"
+              max="4.50"
+              step="0.01"
+              value="2.34"
+            >
+          </div>
+
+          <div class="control-group" id="group-learn-d">
+            <div class="control-label-row">
+              <label for="slider-d">তিন পায়ের গড় দূরত্ব (d)</label>
+              <span class="control-value" id="val-d">40 mm</span>
+            </div>
+            <input
+              type="range"
+              id="slider-d"
+              class="lab-slider"
+              min="30"
+              max="50"
+              step="1"
+              value="40"
+            >
+          </div>
+
+          <div class="p03-status-banner is-touching" id="learn-status-banner">
+            <span id="learn-status-text">তল স্পর্শ করেছে ✓ — উত্তল তল (+2.34 mm)</span>
+          </div>
+
+          <div class="p03-view-group" role="group" aria-label="ভিউ মোড">
+            <button type="button" class="p03-view-btn is-active" data-view="full">পূর্ণ দৃশ্য</button>
+            <button type="button" class="p03-view-btn" data-view="linear">রৈখিক স্কেল জুম</button>
+            <button type="button" class="p03-view-btn" data-view="circular">বৃত্তাকার স্কেল জুম</button>
+          </div>
+
+          <button type="button" class="btn-primary p03-verify-btn" id="btn-record">
+            📝 পাঠ রেকর্ড করুন
+          </button>
+        </section>
+
+        <section class="panel-section">
+          <h2 class="section-heading">
+            <span>তাৎক্ষণিক পাঠ ও হিসাব</span>
+            <span class="badge badge-blue" id="badge-obs">h = 2.34 mm</span>
+          </h2>
+          <div class="readout-grid">
+            <div class="readout-card" id="card-out-l">
+              <span class="readout-label">রৈখিক স্কেল পাঠ (L)</span>
+              <span class="readout-value" id="out-l">2.0 mm</span>
+            </div>
+            <div class="readout-card is-green" id="card-out-c">
+              <span class="readout-label">বৃত্তাকার স্কেল ভাগ (C)</span>
+              <span class="readout-value" id="out-c">34</span>
+            </div>
+            <div class="readout-card is-amber" id="card-out-h">
+              <span class="readout-label">উচ্চতা / গভীরতা (h)</span>
+              <span class="readout-value" id="out-h">2.34 mm</span>
+            </div>
+            <div class="readout-card is-blue" id="card-out-r">
+              <span class="readout-label">বক্রতার ব্যাসার্ধ (R)</span>
+              <span class="readout-value" id="out-r">11.51 cm</span>
+              <span class="p03-subval" id="out-r-mm">115.13 mm</span>
+            </div>
+            <div class="readout-card is-full is-green" id="card-out-f">
+              <span class="readout-label">ফোকাস দূরত্ব — f = R / 2</span>
+              <span class="readout-value" id="out-f">5.76 cm</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel-section is-surface">
+          <h2 class="section-heading">
+            <span>প্র্যাকটিক্যাল খাতার পাঠ তালিকা</span>
+            <button type="button" class="p03-clear-link" id="btn-clear-learn-table" hidden>ছক মুছুন</button>
+          </h2>
+          <div class="table-wrap">
+            <table class="data-table p03-table" aria-label="স্ফেরোমিটার পাঠের ছক">
+              <thead>
+                <tr>
+                  <th>নং</th>
+                  <th>তল</th>
+                  <th class="num">L</th>
+                  <th class="num">C</th>
+                  <th class="num">h (mm)</th>
+                  <th class="num">R (cm)</th>
+                </tr>
+              </thead>
+              <tbody id="learn-records-tbody"></tbody>
+            </table>
+          </div>
+          <div class="p03-avg-grid">
+            <div class="readout-card is-amber">
+              <span class="readout-label">গড় উচ্চতা (h̄)</span>
+              <span class="readout-value" id="out-learn-avg-h">—</span>
+            </div>
+            <div class="readout-card is-blue">
+              <span class="readout-label">গড় ব্যাসার্ধ (R̄)</span>
+              <span class="readout-value" id="out-learn-avg-r">—</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ===================== PRACTICAL MODE ===================== -->
+      <div class="lab-mode-pane" id="pane-practical" hidden>
+        <section class="panel-section">
+          <h2 class="section-heading">
+            <span>প্রদত্ত তথ্য ও সূত্রাবলি</span>
+            <span class="badge badge-blue">LC = 0.01 mm</span>
+          </h2>
+          <div class="readout-grid">
+            <div class="readout-card is-amber">
+              <span class="readout-label">তিন পায়ের গড় দূরত্ব (d)</span>
+              <span class="readout-value" id="prac-given-d">40 mm</span>
+            </div>
+            <div class="readout-card is-blue">
+              <span class="readout-label">নির্বাচিত তল</span>
+              <span class="readout-value" id="prac-selected-name" style="font-family: var(--font-sans); font-size: 13px;">কোনোটি নয়</span>
+            </div>
+          </div>
+          <div class="formula-card">
+            <div class="formula-title">হিসাবের সূত্রসমূহ</div>
+            <div class="formula-expr">h = L + (C × LC)  [mm]</div>
+            <div class="formula-expr">R = (d² / 6h) + (h / 2) , R(cm) = R(mm) / 10</div>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <h2 class="section-heading">
+            <span>কাচতল ও স্ক্রু নিয়ন্ত্রণ</span>
+            <button type="button" class="p03-mini-btn" id="btn-new-objects" style="color: var(--brand-blue);">🔄 নতুন তল</button>
+          </h2>
+
+          <div class="p03-obj-pills" aria-label="ট্রে থেকে কাচতল নির্বাচন">
+            <button type="button" class="p03-obj-pill" data-pick="convex_deep">উত্তল কাচতল</button>
+            <button type="button" class="p03-obj-pill" data-pick="concave">অবতল কাচতল</button>
+            <button type="button" class="p03-obj-pill" data-pick="convex_lens">উত্তল লেন্স</button>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="slider-prac-screw">স্ক্রু ঘোরান (হাত দিয়ে বা স্লাইডারে)</label>
+              <span class="badge badge-amber" id="prac-touch-badge">খোলা</span>
+            </div>
+            <input
+              type="range"
+              id="slider-prac-screw"
+              class="lab-slider"
+              min="-4.60"
+              max="4.80"
+              step="0.01"
+              value="4.70"
+            >
+          </div>
+
+          <div class="p03-status-banner is-open" id="prac-status-banner">
+            <span id="prac-status-text">ট্রে থেকে একটি কাচতল ড্র্যাগ/ট্যাপ করে স্ফেরোমিটারের নিচে বসান।</span>
+          </div>
+
+          <div class="p03-view-group" role="group" aria-label="প্র্যাকটিক্যাল ভিউ মোড">
+            <button type="button" class="p03-view-btn is-active" data-view="full">পূর্ণ দৃশ্য</button>
+            <button type="button" class="p03-view-btn" data-view="linear">রৈখিক স্কেল জুম</button>
+            <button type="button" class="p03-view-btn" data-view="circular">বৃত্তাকার স্কেল জুম</button>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <h2 class="section-heading">
+            <span>হাতে হিসাব ও পাঠ যাচাই</span>
+            <span class="badge badge-green">নিজে পাঠ পড়ুন</span>
+          </h2>
+
+          <div class="p03-input-grid">
+            <div class="p03-field">
+              <label for="in-prac-l">১) রৈখিক স্কেল পাঠ (L) [mm]</label>
+              <input type="text" inputmode="decimal" id="in-prac-l" class="p03-input" placeholder="যেমন: 2.0 বা 2.5">
+            </div>
+            <div class="p03-field">
+              <label for="in-prac-c">২) বৃত্তাকার স্কেল ভাগ (C)</label>
+              <input type="text" inputmode="numeric" id="in-prac-c" class="p03-input" placeholder="0 থেকে 49">
+            </div>
+            <div class="p03-field">
+              <label for="in-prac-h">৩) উচ্চতা / গভীরতা (h) [mm]</label>
+              <input type="text" inputmode="decimal" id="in-prac-h" class="p03-input" placeholder="h = L + C×0.01">
+            </div>
+            <div class="p03-field">
+              <label for="in-prac-r">৪) বক্রতার ব্যাসার্ধ (R) [cm]</label>
+              <input type="text" inputmode="decimal" id="in-prac-r" class="p03-input" placeholder="একক: cm">
+            </div>
+          </div>
+
+          <div class="p03-feedback" id="prac-feedback" hidden></div>
+
+          <button type="button" class="btn-primary p03-verify-btn" id="btn-verify-record">
+            ✓ যাচাই ও রেকর্ড করুন
+          </button>
+        </section>
+
+        <section class="panel-section is-surface">
+          <h2 class="section-heading">
+            <span>প্র্যাকটিক্যাল খাতার ছক (যাচাইকৃত)</span>
+            <button type="button" class="p03-clear-link" id="btn-clear-prac-table" hidden>ছক মুছুন</button>
+          </h2>
+          <div class="table-wrap">
+            <table class="data-table p03-table" aria-label="যাচাইকৃত স্ফেরোমিটার পাঠের ছক">
+              <thead>
+                <tr>
+                  <th>নং</th>
+                  <th>তল</th>
+                  <th class="num">L</th>
+                  <th class="num">C</th>
+                  <th class="num">h (mm)</th>
+                  <th class="num">R (cm)</th>
+                </tr>
+              </thead>
+              <tbody id="prac-records-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    `;
+
+    // DOM References
+    const paneLearn = document.getElementById('pane-learn');
+    const panePractical = document.getElementById('pane-practical');
+    const btnSurfaceConvex = document.getElementById('btn-surface-convex');
+    const btnSurfaceConcave = document.getElementById('btn-surface-concave');
+    const valSurfaceMode = document.getElementById('val-surface-mode');
+    const sliderH = document.getElementById('slider-h');
+    const sliderD = document.getElementById('slider-d');
+    const valH = document.getElementById('val-h');
+    const valD = document.getElementById('val-d');
+    const allViewBtns = [...document.querySelectorAll('[data-view]')];
+    const hudTouchPill = document.getElementById('hud-touch-pill');
+    const learnStatusText = document.getElementById('learn-status-text');
+    const btnRecord = document.getElementById('btn-record');
+    const btnClearLearnTable = document.getElementById('btn-clear-learn-table');
+    const badgeObs = document.getElementById('badge-obs');
+
+    const outL = document.getElementById('out-l');
+    const outC = document.getElementById('out-c');
+    const outH = document.getElementById('out-h');
+    const outR = document.getElementById('out-r');
+    const outRMm = document.getElementById('out-r-mm');
+    const outF = document.getElementById('out-f');
+    const learnRecordsTbody = document.getElementById('learn-records-tbody');
+    const outLearnAvgH = document.getElementById('out-learn-avg-h');
+    const outLearnAvgR = document.getElementById('out-learn-avg-r');
+
+    // Practical DOM Refs
+    const pracGivenD = document.getElementById('prac-given-d');
+    const pracSelectedName = document.getElementById('prac-selected-name');
+    const btnNewObjects = document.getElementById('btn-new-objects');
+    const pracPickBtns = [...document.querySelectorAll('.p03-obj-pill')];
+    const sliderPracScrew = document.getElementById('slider-prac-screw');
+    const pracTouchBadge = document.getElementById('prac-touch-badge');
+    const pracStatusBanner = document.getElementById('prac-status-banner');
+    const pracStatusText = document.getElementById('prac-status-text');
+    const inPracL = document.getElementById('in-prac-l');
+    const inPracC = document.getElementById('in-prac-c');
+    const inPracH = document.getElementById('in-prac-h');
+    const inPracR = document.getElementById('in-prac-r');
+    const pracFeedback = document.getElementById('prac-feedback');
+    const btnVerifyRecord = document.getElementById('btn-verify-record');
+    const pracRecordsTbody = document.getElementById('prac-records-tbody');
+    const btnClearPracTable = document.getElementById('btn-clear-prac-table');
+
+    // =========================================================================
+    // 4. Build 3D Inkworks Spherometer, Linear Post, Rotating Disc & Glass Surfaces
+    // =========================================================================
+    const labRoot = new THREE.Group();
+    scene.add(labRoot);
+
+    function createLabelPlane(
+      text,
+      width,
+      height,
+      color = INK_COLORS.ink,
+      fontSizePx = 72,
+      fontFamily = '"JetBrains Mono", monospace',
+      align = 'center'
+    ) {
+      const c = document.createElement('canvas');
+      c.height = 256;
+      c.width = Math.max(64, Math.round(c.height * (width / height)));
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.font = `700 ${fontSizePx * 2}px ${fontFamily}`;
+      ctx.textAlign = align;
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = color;
+      const tx = align === 'right' ? c.width - 24 : align === 'left' ? 24 : c.width / 2;
+      ctx.fillText(text, tx, c.height / 2);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.needsUpdate = true;
+
+      const mat = new THREE.MeshBasicMaterial({
+        map: tex,
+        transparent: true,
+        depthWrite: false,
+      });
+      return new THREE.Mesh(new THREE.PlaneGeometry(width, height), mat);
+    }
+
+    const tickMatNormal = new THREE.MeshBasicMaterial({ color: INK_COLORS.ink });
+    const tickMatZero = new THREE.MeshBasicMaterial({ color: INK_COLORS.blue });
+    const tickMatGreen = new THREE.MeshBasicMaterial({ color: INK_COLORS.green });
+
+    // ---------- 4A. Tripod Frame, Central Threaded Hub, Dynamic Legs & Vertical Linear Scale ----------
+    const fixedFrameGroup = new THREE.Group();
+    labRoot.add(fixedFrameGroup);
+
+    const HUB_Y = 9.4;
+    const HUB_HEIGHT = 2.6;
+
+    // Central Collar Hub + Touch Status Ring (turns green when screw tip touches glass)
+    const hubCyl = createInkPart(
+      new THREE.CylinderGeometry(2.1, 2.35, HUB_HEIGHT, 32),
+      '#eef1f6',
+      { edgeThreshold: 32, silhouetteWidth: 0.0018 }
+    );
+    hubCyl.position.set(0, HUB_Y, 0);
+    fixedFrameGroup.add(hubCyl);
+
+    const touchRingMat = new THREE.MeshBasicMaterial({ color: '#9ca6b8' });
+    const touchRing = new THREE.Mesh(
+      new THREE.CylinderGeometry(2.26, 2.26, 0.34, 32),
+      touchRingMat
+    );
+    touchRing.position.set(0, HUB_Y + HUB_HEIGHT / 2 + 0.17, 0);
+    fixedFrameGroup.add(touchRing);
+
+    // 3 Dynamic Tripod Arms & Legs at equilateral 120 deg (Back, Front-Left, Front-Right)
+    const LEG_RAD_ANGLES = [
+      Math.PI / 2,            // Back (-Z) -> (0, y, -r)
+      (Math.PI * 7) / 6,      // Front-Left  -> (-d/2, y, +r/2)
+      -Math.PI / 6,           // Front-Right -> (+d/2, y, +r/2)
+    ];
+    const legArmAssemblies = LEG_RAD_ANGLES.map((angleY) => {
+      const armPivot = new THREE.Group();
+      armPivot.rotation.y = angleY;
+      fixedFrameGroup.add(armPivot);
+
+      // Horizontal arm beam (unit length along +X from x=1.6 to r_legs; updated dynamically)
+      const beamMesh = createInkPart(new THREE.BoxGeometry(1, 1.35, 2.2), '#dce2ec', {
+        edgeThreshold: 30,
+        silhouetteWidth: 0.0018,
+      });
+      armPivot.add(beamMesh);
+
+      // Vertical leg assembly at local X = r_legs
+      const legFootGroup = new THREE.Group();
+      armPivot.add(legFootGroup);
+
+      // Shoulder boss at top of leg
+      const boss = createInkPart(new THREE.CylinderGeometry(1.15, 1.15, 2.0, 24), '#eef1f6', {
+        edgeThreshold: 32,
+        silhouetteWidth: 0.0016,
+      });
+      boss.position.set(0, HUB_Y - 0.1, 0);
+      legFootGroup.add(boss);
+
+      // Straight cylindrical shank (y = 2.6..HUB_Y - 0.9)
+      const shankLen = HUB_Y - 3.4;
+      const shank = createInkPart(
+        new THREE.CylinderGeometry(0.68, 0.52, shankLen, 22),
+        '#eef1f6',
+        { edgeThreshold: 34, silhouetteWidth: 0.0016 }
+      );
+      shank.position.set(0, 2.5 + shankLen / 2, 0);
+      legFootGroup.add(shank);
+
+      // Pointed conical steel tip exact at y = 0.0
+      const tipH = 2.5;
+      const legTip = createInkPart(
+        new THREE.ConeGeometry(0.52, tipH, 22).rotateX(Math.PI),
+        '#cfd7e4',
+        { edgeThreshold: 35, silhouetteWidth: 0.0018 }
+      );
+      legTip.position.set(0, tipH / 2, 0);
+      legFootGroup.add(legTip);
+
+      return { armPivot, beamMesh, legFootGroup };
+    });
+
+    function applyTripodSpacing(dMm) {
+      const rLegs = dMm / Math.sqrt(3);
+      const beamStart = 1.6;
+      const beamLen = Math.max(4, rLegs - beamStart);
+      legArmAssemblies.forEach(({ beamMesh, legFootGroup }) => {
+        beamMesh.scale.set(beamLen, 1, 1);
+        beamMesh.position.set(beamStart + beamLen / 2, HUB_Y, 0);
+        legFootGroup.position.set(rLegs, 0, 0);
+      });
+    }
+
+    // ---------- 4B. Vertical Linear Scale Post (-5 mm to +5 mm, 0.5 mm ticks) ----------
+    // Exact 9 o'clock silhouette edge (SCALE_ANGLE_Y = -90 deg, z = 0) so front & back arcs stay open
+    const junctionX = R_DISC * Math.sin(SCALE_ANGLE_Y); // -R_DISC
+    const junctionZ = R_DISC * Math.cos(SCALE_ANGLE_Y); // 0
+
+    const scalePostGroup = new THREE.Group();
+    scalePostGroup.position.set(junctionX, 0, junctionZ);
+    scalePostGroup.rotation.y = -0.02 * Math.PI; // Nearly parallel to XY plane, facing zoom & overview cameras cleanly
+    fixedFrameGroup.add(scalePostGroup);
+
+    // Support bar and bracket connecting scale post cleanly to central tripod hub
+    const scalePostBaseY = 13.7;
+    const scalePostTopY = 26.3;
+    const scalePostHeight = scalePostTopY - scalePostBaseY;
+
+    const scaleBar = createInkPart(
+      new THREE.BoxGeometry(3.15, scalePostHeight, 0.48),
+      '#eef1f6',
+      { edgeThreshold: 30, silhouetteWidth: 0.0018 }
+    );
+    scaleBar.position.set(-1.90, scalePostBaseY + scalePostHeight / 2, -0.24);
+    scalePostGroup.add(scaleBar);
+
+    const scaleBracket = createInkPart(
+      new THREE.BoxGeometry(1.1, 4.4, 0.65),
+      '#dce2ec',
+      { edgeThreshold: 30, silhouetteWidth: 0.0016 }
+    );
+    scaleBracket.position.set(-1.90, HUB_Y + 2.2, -0.32);
+    scalePostGroup.add(scaleBracket);
+
+    const connEndX = junctionX - 1.85;
+    const connEndZ = junctionZ - 0.15;
+    const connLen = Math.hypot(connEndX, connEndZ);
+    const scaleConnector = createInkPart(
+      new THREE.BoxGeometry(connLen, 1.0, 1.15),
+      '#dce2ec',
+      { edgeThreshold: 30, silhouetteWidth: 0.0016 }
+    );
+    scaleConnector.position.set(connEndX / 2, HUB_Y, connEndZ / 2);
+    scaleConnector.rotation.y = Math.atan2(-connEndZ, connEndX);
+    fixedFrameGroup.add(scaleConnector);
+
+    // Vertical Scale Ticks (-5.0 to +5.0 mm every 0.5 mm) along RIGHT reading edge facing camera
+    const lTickZeroGeo = new THREE.BoxGeometry(1.18, 0.056, 0.032);
+    const lTickMajorGeo = new THREE.BoxGeometry(0.95, 0.044, 0.032);
+    const lTickHalfGeo = new THREE.BoxGeometry(0.64, 0.034, 0.032);
+    const rightTickEdgeX = -0.18;
+    const scaleFrontZ = 0.03;
+
+    for (let step = -10; step <= 10; step++) {
+      const mmVal = step * 0.5;
+      const yPos = DISC_ZERO_Y + mmVal;
+      const isZero = step === 0;
+      const isWhole = step % 2 === 0;
+      const tickWidth = isZero ? 1.18 : isWhole ? 0.95 : 0.64;
+
+      const tick = new THREE.Mesh(
+        isZero ? lTickZeroGeo : isWhole ? lTickMajorGeo : lTickHalfGeo,
+        isZero ? tickMatZero : tickMatNormal
+      );
+      tick.position.set(rightTickEdgeX - tickWidth / 2, yPos, scaleFrontZ);
+      scalePostGroup.add(tick);
+
+      if (isWhole) {
+        const lblText = mmVal > 0 ? `+${mmVal}` : String(mmVal);
+        const lbl = createLabelPlane(
+          lblText,
+          1.22,
+          0.62,
+          isZero ? INK_COLORS.blue : INK_COLORS.ink,
+          84,
+          '"JetBrains Mono", monospace',
+          'right'
+        );
+        lbl.position.set(rightTickEdgeX - 1.80, yPos, scaleFrontZ + 0.01);
+        scalePostGroup.add(lbl);
+      }
+    }
+
+    const mmUnitLabel = createLabelPlane('mm', 1.1, 0.5, '#424656', 68);
+    mmUnitLabel.position.set(-2.55, scalePostTopY - 0.52, scaleFrontZ + 0.01);
+    scalePostGroup.add(mmUnitLabel);
+
+    // ---------- 4C. Moving Central Screw, Pointed Tip, Rotating Circular Disc & Top Knob ----------
+    const screwCarrier = new THREE.Group();
+    labRoot.add(screwCarrier);
+
+    const discRotateGroup = new THREE.Group();
+    screwCarrier.add(discRotateGroup);
+
+    // Central pointed tip extending exact down to local Y = 0 (world Y = screwY)
+    const screwConeH = 2.0;
+    const screwTipCone = createInkPart(
+      new THREE.ConeGeometry(0.65, screwConeH, 24).rotateX(Math.PI),
+      '#cfd7e4',
+      { edgeThreshold: 35, silhouetteWidth: 0.0018 }
+    );
+    screwTipCone.position.set(0, screwConeH / 2, 0);
+    discRotateGroup.add(screwTipCone);
+
+    // Central threaded screw shaft up to Disc bottom (local Y = 2.0..DISC_ZERO_Y)
+    const shaftLen = DISC_ZERO_Y - screwConeH;
+    const screwShaft = createInkPart(
+      new THREE.CylinderGeometry(0.92, 0.92, shaftLen, 28),
+      '#dce2ec',
+      { edgeThreshold: 35, silhouetteWidth: 0.0016 }
+    );
+    screwShaft.position.set(0, screwConeH + shaftLen / 2, 0);
+    discRotateGroup.add(screwShaft);
+
+    // Decorative fine pitch thread rings along central screw (y = 2.5..19.5 every 0.5 mm)
+    const threadRingMat = new THREE.MeshBasicMaterial({ color: '#4c556b' });
+    const threadRingGeo = new THREE.CylinderGeometry(0.955, 0.955, 0.08, 24);
+    for (let yT = 2.5; yT <= 19.5; yT += 0.5) {
+      const ring = new THREE.Mesh(threadRingGeo, threadRingMat);
+      ring.position.set(0, yT, 0);
+      discRotateGroup.add(ring);
+    }
+
+    // Rotating Beveled Circular Scale Disc (bottom reading edge exact at local Y = DISC_ZERO_Y)
+    const bevelPts = [
+      new THREE.Vector2(0, DISC_ZERO_Y),
+      new THREE.Vector2(R_DISC, DISC_ZERO_Y),
+      new THREE.Vector2(R_DISC, DISC_ZERO_Y + DISC_LIP_H),
+      new THREE.Vector2(R_DISC_INNER, DISC_ZERO_Y + DISC_HEIGHT),
+      new THREE.Vector2(0, DISC_ZERO_Y + DISC_HEIGHT),
+    ];
+    const discBodyGeo = new THREE.LatheGeometry(bevelPts, 64);
+    discRotateGroup.add(
+      createInkPart(discBodyGeo, '#eef1f6', { edgeThreshold: 24, silhouetteWidth: 0.0020 })
+    );
+
+    // Crisp horizontal bottom ink baseline ring around disc rim at y = DISC_ZERO_Y
+    const discBaselineRing = new THREE.Mesh(
+      new THREE.CylinderGeometry(R_DISC + 0.025, R_DISC + 0.025, 0.045, 64, 1, true),
+      new THREE.MeshBasicMaterial({ color: INK_COLORS.ink, side: THREE.DoubleSide })
+    );
+    discBaselineRing.position.set(0, DISC_ZERO_Y + 0.022, 0);
+    discRotateGroup.add(discBaselineRing);
+
+    // Knurled Grip Handle / Milled Head Knob on top of Circular Disc
+    const topKnobNeck = createInkPart(
+      new THREE.CylinderGeometry(1.35, 1.85, 1.2, 28),
+      '#dce2ec',
+      { edgeThreshold: 32, silhouetteWidth: 0.0016 }
+    );
+    topKnobNeck.position.set(0, DISC_ZERO_Y + DISC_HEIGHT + 0.6, 0);
+    discRotateGroup.add(topKnobNeck);
+
+    const topKnobHead = createInkPart(
+      new THREE.CylinderGeometry(2.1, 2.1, 2.8, 32),
+      '#eef1f6',
+      { edgeThreshold: 32, silhouetteWidth: 0.0018 }
+    );
+    topKnobHead.position.set(0, DISC_ZERO_Y + DISC_HEIGHT + 2.6, 0);
+    discRotateGroup.add(topKnobHead);
+
+    // Knurling vertical grip ribs around top knob (clearly shows spinning rotation!)
+    const knobRibMat = new THREE.MeshBasicMaterial({ color: INK_COLORS.ink });
+    const knobRibGeo = new THREE.BoxGeometry(0.11, 2.3, 0.14);
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2;
+      const rib = new THREE.Mesh(knobRibGeo, knobRibMat);
+      rib.position.set(
+        Math.sin(a) * 2.13,
+        DISC_ZERO_Y + DISC_HEIGHT + 2.6,
+        Math.cos(a) * 2.13
+      );
+      rib.rotation.y = a;
+      discRotateGroup.add(rib);
+    }
+
+    // 50 Circular Scale Ticks (0..49) & Bold Numbers (0, 5, 10, ..., 45) on Gentle 10-deg Dial Bevel
+    const bevelDr = R_DISC - R_DISC_INNER;
+    const bevelDy = DISC_HEIGHT - DISC_LIP_H;
+    const bevelSlope = Math.atan2(bevelDy, bevelDr); // ~10.0 deg gentle slope so numbers sit aligned with ticks!
+    const circularTickMeshes = [];
+    const cTickTenGeo = new THREE.BoxGeometry(0.068, 0.044, 1.38);
+    const cTickFiveGeo = new THREE.BoxGeometry(0.056, 0.044, 1.22);
+    const cTickOneGeo = new THREE.BoxGeometry(0.036, 0.040, 0.88);
+    const edgeLipTenGeo = new THREE.BoxGeometry(0.068, DISC_LIP_H + 0.03, 0.036);
+    const edgeLipOneGeo = new THREE.BoxGeometry(0.038, DISC_LIP_H + 0.02, 0.032);
+
+    for (let k = 0; k < CIRCULAR_DIVS; k++) {
+      const holder = new THREE.Group();
+      // Decreasing Y-angle with ascending k makes numbers ascend smoothly upward past the left pointer
+      holder.rotation.y = SCALE_ANGLE_Y - (k / CIRCULAR_DIVS) * Math.PI * 2;
+      discRotateGroup.add(holder);
+
+      const isTen = k % 10 === 0;
+      const isFive = !isTen && k % 5 === 0;
+      const tickSlopeLen = isTen ? 1.38 : isFive ? 1.22 : 0.88;
+
+      const tickGroup = new THREE.Group();
+      // Main slanted tick resting flush along bevel cone
+      const slantTick = new THREE.Mesh(
+        isTen ? cTickTenGeo : isFive ? cTickFiveGeo : cTickOneGeo,
+        tickMatNormal
+      );
+      const tMidR = R_DISC - (tickSlopeLen / 2) * Math.cos(bevelSlope) + 0.024 * Math.sin(bevelSlope);
+      const tMidY = DISC_ZERO_Y + DISC_LIP_H + (tickSlopeLen / 2) * Math.sin(bevelSlope) + 0.024 * Math.cos(bevelSlope);
+      slantTick.position.set(0, tMidY, tMidR);
+      slantTick.rotation.x = bevelSlope;
+      tickGroup.add(slantTick);
+
+      // Vertical outer-lip continuation down to exact y = DISC_ZERO_Y so tick kisses the linear scale edge
+      const lipTick = new THREE.Mesh(isTen || isFive ? edgeLipTenGeo : edgeLipOneGeo, tickMatNormal);
+      lipTick.position.set(0, DISC_ZERO_Y + DISC_LIP_H / 2 + 0.01, R_DISC + 0.024);
+      tickGroup.add(lipTick);
+
+      holder.add(tickGroup);
+      circularTickMeshes.push({ group: tickGroup, slant: slantTick, lip: lipTick });
+
+      if (k % 5 === 0) {
+        const lblDistFromEdge = 2.38;
+        const lR = R_DISC - lblDistFromEdge * Math.cos(bevelSlope) + 0.036 * Math.sin(bevelSlope);
+        const lY = DISC_ZERO_Y + DISC_LIP_H + lblDistFromEdge * Math.sin(bevelSlope) + 0.036 * Math.cos(bevelSlope);
+
+        const lblPivot = new THREE.Group();
+        lblPivot.position.set(0, lY, lR);
+        lblPivot.rotation.x = -(Math.PI / 2 - bevelSlope);
+
+        const numPlane = createLabelPlane(
+          String(k),
+          0.88,
+          1.22,
+          INK_COLORS.ink,
+          isTen ? 78 : 70
+        );
+        // PlaneGeometry(w=0.95, h=1.35) rotated +90 deg reads left-to-right radially inward & upright at 9 o'clock
+        numPlane.rotation.z = Math.PI / 2;
+        lblPivot.add(numPlane);
+        holder.add(lblPivot);
+      }
+    }
+
+    // ---------- 4D. Translucent Optical Glass Surfaces (Convex & Concave with #151822 Outline) ----------
+    function createSphericalGlassMesh(surfaceType, hMm, dMm) {
+      const glassGroup = new THREE.Group();
+      const rLegs = dMm / Math.sqrt(3);
+      const rOuter = rLegs + 3.0;
+      const Rcurv = (dMm * dMm) / (6 * Math.max(0.05, hMm)) + hMm / 2;
+
+      const topYAtR = (r) => {
+        const sag = Rcurv - Math.sqrt(Math.max(0, Rcurv * Rcurv - r * r));
+        return surfaceType === 'convex' ? hMm - sag : -hMm + sag;
+      };
+
+      const yRim = topYAtR(rOuter);
+      const yBottom =
+        surfaceType === 'convex'
+          ? Math.min(-2.2, yRim - 1.3)
+          : Math.min(-hMm - 1.8, -3.2);
+
+      // Build LatheGeometry profile: center top -> outer rim -> outer wall -> bottom center
+      const pts = [];
+      const radialSteps = 32;
+      for (let i = 0; i <= radialSteps; i++) {
+        const r = (i / radialSteps) * rOuter;
+        pts.push(new THREE.Vector2(r, topYAtR(r)));
+      }
+      pts.push(new THREE.Vector2(rOuter, yBottom));
+      pts.push(new THREE.Vector2(0, yBottom));
+
+      const latheGeo = new THREE.LatheGeometry(pts, 48);
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const glassMat = new THREE.MeshPhysicalMaterial({
+        color: isDark ? '#7ec8f2' : '#9ed4f5',
+        transparent: true,
+        opacity: isDark ? 0.36 : 0.44,
+        roughness: 0.12,
+        metalness: 0.0,
+        transmission: 0.0,
+        clearcoat: 0.65,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      });
+
+      const bodyMesh = new THREE.Mesh(latheGeo, glassMat);
+      glassGroup.add(bodyMesh);
+
+      // Ink Outline Rings (Top Rim, Leg-Contact Circle at r = rLegs & Bottom Rim)
+      const inkLineMat = new THREE.LineBasicMaterial({ color: INK_COLORS.ink });
+      const makeRing = (radius, yVal, mat = inkLineMat) => {
+        const segs = 64;
+        const positions = [];
+        for (let i = 0; i < segs; i++) {
+          const a = (i / segs) * Math.PI * 2;
+          positions.push(Math.cos(a) * radius, yVal, Math.sin(a) * radius);
+        }
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+        return new THREE.LineLoop(g, mat);
+      };
+
+      glassGroup.add(makeRing(rOuter, yRim));
+      glassGroup.add(makeRing(rOuter, yBottom));
+
+      // Subtle dashed/thin leg-plane contact circle at y = 0 & cross meridian arcs to make dome vs dish unmistakable
+      const arcMat = new THREE.LineBasicMaterial({
+        color: isDark ? '#5da8d8' : '#2d4b6e',
+        transparent: true,
+        opacity: 0.65,
+      });
+      glassGroup.add(makeRing(rLegs, 0, arcMat));
+
+      [0, Math.PI / 2].forEach((rotY) => {
+        const arcPts = [];
+        for (let i = -24; i <= 24; i++) {
+          const r = (i / 24) * rOuter;
+          arcPts.push(new THREE.Vector3(r, topYAtR(Math.abs(r)), 0));
+        }
+        const arcGeo = new THREE.BufferGeometry().setFromPoints(arcPts);
+        const arcLine = new THREE.Line(arcGeo, arcMat);
+        arcLine.rotation.y = rotY;
+        glassGroup.add(arcLine);
+      });
+
+      // Vertical silhouette outline side posts visually grounding the glass disc edges
+      const sidePts = [
+        new THREE.Vector3(-rOuter, yRim, 0),
+        new THREE.Vector3(-rOuter, yBottom, 0),
+        new THREE.Vector3(rOuter, yRim, 0),
+        new THREE.Vector3(rOuter, yBottom, 0),
+      ];
+      const sideGeo = new THREE.BufferGeometry().setFromPoints(sidePts);
+      glassGroup.add(new THREE.LineSegments(sideGeo, inkLineMat));
+
+      return glassGroup;
+    }
+
+    // Learn Mode Dynamic Spherical Glass Container
+    const learnGlassContainer = new THREE.Group();
+    labRoot.add(learnGlassContainer);
+
+    let lastLearnSurfaceKey = '';
+    function rebuildLearnGlassIfNeeded() {
+      const key = `${state.surfaceType}_${state.hMm.toFixed(2)}_${state.dMm}_${document.documentElement.getAttribute('data-theme') || 'light'}`;
+      if (key === lastLearnSurfaceKey) return;
+      lastLearnSurfaceKey = key;
+      while (learnGlassContainer.children.length > 0) {
+        const child = learnGlassContainer.children.pop();
+        learnGlassContainer.remove(child);
+      }
+      learnGlassContainer.add(createSphericalGlassMesh(state.surfaceType, state.hMm, state.dMm));
+    }
+
+    // ---------- 4E. Practical Mode 3D Glass Tray & 3 Draggable Glass Objects ----------
+    const practicalGroup = new THREE.Group();
+    practicalGroup.visible = false;
+    labRoot.add(practicalGroup);
+
+    // Tray shelf cleanly below spherometer glass stage
+    const trayGeo = new THREE.BoxGeometry(43.0, 1.85, 11.4);
+    trayGeo.translate(0, TRAY_TOP_Y - 0.925, 0);
+    practicalGroup.add(createInkPart(trayGeo, '#eef1f6', { silhouetteWidth: 0.0018 }));
+
+    Object.entries(OBJECT_META).forEach(([key, meta]) => {
+      const pad = createInkPart(new THREE.BoxGeometry(10.6, 0.18, 9.4), '#dce2ec', {
+        silhouetteWidth: 0.0014,
+      });
+      pad.position.set(meta.trayX, TRAY_TOP_Y + 0.09, 0);
+      practicalGroup.add(pad);
+
+      const lbl = createLabelPlane(
+        meta.label,
+        8.2,
+        1.55,
+        INK_COLORS.ink,
+        60,
+        '"Noto Sans Bengali", sans-serif'
+      );
+      lbl.position.set(meta.trayX, TRAY_TOP_Y - 0.92, 5.76);
+      practicalGroup.add(lbl);
+    });
+
+    const dropGhost = createInkGhost(new THREE.CylinderGeometry(14.0, 14.0, 2.8, 32));
+    dropGhost.position.set(0, -1.4, 0);
+    dropGhost.visible = false;
+    practicalGroup.add(dropGhost);
+
+    const practicalParts = {
+      convex_deep: new THREE.Group(),
+      concave: new THREE.Group(),
+      convex_lens: new THREE.Group(),
+    };
+
+    Object.entries(practicalParts).forEach(([key, grp]) => {
+      grp.userData.objectKey = key;
+      practicalGroup.add(grp);
+    });
+
+    function rebuildPracticalGlassMeshes() {
+      const p = state.practical;
+      Object.entries(OBJECT_META).forEach(([key, meta]) => {
+        const grp = practicalParts[key];
+        while (grp.children.length > 0) {
+          grp.remove(grp.children.pop());
+        }
+        const inner = createSphericalGlassMesh(meta.surfaceType, p.dims[key], p.givenD);
+        inner.userData.objectKey = key;
+        inner.traverse((obj) => {
+          obj.userData.objectKey = key;
+        });
+        grp.add(inner);
+      });
+    }
+
+    function getTrayRestPosition(key) {
+      const h = state.practical.dims[key];
+      const scale = 0.18;
+      const yOffset = OBJECT_META[key].surfaceType === 'concave' ? (h + 1.8) * scale : 2.3 * scale;
+      return {
+        x: OBJECT_META[key].trayX,
+        y: TRAY_TOP_Y + 0.20 + yOffset,
+        z: 0,
+      };
+    }
+
+    function applyPracticalObjectsPlacement(skipKey = null) {
+      const p = state.practical;
+      Object.keys(practicalParts).forEach((key) => {
+        if (key === skipKey) return;
+        const part = practicalParts[key];
+        const isMounted = p.mountedKey === key;
+        if (isMounted) {
+          part.scale.setScalar(1.0);
+          part.position.set(0, 0, 0);
+        } else {
+          const rest = getTrayRestPosition(key);
+          part.scale.setScalar(0.18);
+          part.position.set(rest.x, rest.y, rest.z);
+        }
+      });
+    }
+
+    // =========================================================================
+    // 5. Synchronization & UI Update Logic
+    // =========================================================================
+    let lastHighlightedCirc = -1;
+
+    function clearCircularHighlight() {
+      if (lastHighlightedCirc >= 0 && circularTickMeshes[lastHighlightedCirc]) {
+        const item = circularTickMeshes[lastHighlightedCirc];
+        item.slant.material = tickMatNormal;
+        item.lip.material = tickMatNormal;
+        item.slant.scale.set(1, 1, 1);
+        item.lip.scale.set(1, 1, 1);
+      }
+      lastHighlightedCirc = -1;
+    }
+
+    function formatSignedMm(val) {
+      const sign = val >= 0 ? '+' : '−';
+      return `${sign}${Math.abs(val).toFixed(2)} mm`;
+    }
+
+    function sync3DAndReadouts() {
+      const isLearn = state.mode === 'learn';
+      const readings = computeSpherometerReadings();
+      const d = getActiveDMm();
+
+      learnGlassContainer.visible = isLearn;
+      practicalGroup.visible = !isLearn;
+
+      applyTripodSpacing(d);
+      if (isLearn) {
+        rebuildLearnGlassIfNeeded();
+      } else {
+        applyPracticalObjectsPlacement(dragState.kind === 'object' ? dragState.objectKey : null);
+      }
+
+      // Helical Screw + Disc Motion:
+      // 0.5 mm vertical rise = 1 full rotation (2π rad) so circular tick C meets vertical scale edge cleanly!
+      screwCarrier.position.y = readings.screwY;
+      discRotateGroup.rotation.y = (Math.abs(readings.screwY) / PITCH_MM) * Math.PI * 2;
+
+      // Green Touch Indicator Collar on Hub
+      touchRingMat.color.set(readings.isTouching ? INK_COLORS.green : '#9ca6b8');
+
+      // Highlight coincident circular tick in Learn Mode ONLY (hidden in Practical Mode)
+      clearCircularHighlight();
+      if (isLearn && circularTickMeshes[readings.C]) {
+        const item = circularTickMeshes[readings.C];
+        item.slant.material = tickMatGreen;
+        item.lip.material = tickMatGreen;
+        item.slant.scale.set(1.9, 1.5, 1.08);
+        item.lip.scale.set(1.9, 1.0, 1.6);
+        lastHighlightedCirc = readings.C;
+      }
+
+      // Learn Mode UI Updates
+      const isConvex = state.surfaceType === 'convex';
+      btnSurfaceConvex.classList.toggle('is-active', isConvex);
+      btnSurfaceConcave.classList.toggle('is-active', !isConvex);
+      valSurfaceMode.textContent = isConvex ? 'উত্তল তল' : 'অবতল তল';
+
+      valH.textContent = `${state.hMm.toFixed(2)} mm`;
+      valD.textContent = `${state.dMm} mm`;
+      badgeObs.textContent = `h = ${readings.hMm.toFixed(2)} mm`;
+
+      learnStatusText.textContent = `তল স্পর্শ করেছে ✓ — ${isConvex ? 'উত্তল তল' : 'অবতল তল'} (${formatSignedMm(readings.screwY)})`;
+
+      outL.textContent = `${readings.L.toFixed(1)} mm`;
+      outC.textContent = String(readings.C);
+      outH.textContent = `${readings.hMm.toFixed(2)} mm`;
+      outR.textContent = `${readings.Rcm.toFixed(2)} cm`;
+      outRMm.textContent = `${readings.Rmm.toFixed(2)} mm`;
+      outF.textContent = `${readings.fcm.toFixed(2)} cm`;
+
+      // Practical Mode UI Updates
+      const p = state.practical;
+      const key = p.mountedKey;
+      pracGivenD.textContent = `${p.givenD} mm`;
+      pracSelectedName.textContent = key ? OBJECT_META[key].label : 'কোনোটি নয়';
+      sliderPracScrew.value = p.screwY.toFixed(2);
+
+      pracPickBtns.forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.pick === key);
+      });
+
+      btnVerifyRecord.textContent = isCurrentPracticalRecorded()
+        ? '✓ ইতিমধ্যে রেকর্ড হয়েছে'
+        : '✓ যাচাই ও রেকর্ড করুন';
+
+      if (!key) {
+        pracTouchBadge.className = 'badge badge-amber';
+        pracTouchBadge.textContent = 'খোলা';
+        pracStatusBanner.className = 'p03-status-banner is-open';
+        pracStatusText.textContent = 'ট্রে থেকে একটি কাচতল ড্র্যাগ/ট্যাপ করে স্ফেরোমিটারের নিচে বসান।';
+        if (!isLearn) hudTouchPill.textContent = 'কাচতল নির্বাচন করুন';
+      } else if (readings.isTouching) {
+        pracTouchBadge.className = 'badge badge-green';
+        pracTouchBadge.textContent = 'তল স্পর্শ করেছে ✓';
+        pracStatusBanner.className = 'p03-status-banner is-touching';
+        pracStatusText.textContent = 'তল স্পর্শ করেছে ✓ — এবার স্কেল জুম করে L ও C পড়ুন।';
+        if (!isLearn) hudTouchPill.textContent = `${OBJECT_META[key].label} · তল স্পর্শ করেছে ✓`;
+      } else {
+        pracTouchBadge.className = 'badge badge-amber';
+        pracTouchBadge.textContent = 'উপরে খোলা';
+        pracStatusBanner.className = 'p03-status-banner is-open';
+        pracStatusText.textContent = 'স্ক্রু নিচে নামিয়ে গোলীয় তলের গায়ে স্পর্শ করান।';
+        if (!isLearn) hudTouchPill.textContent = `${OBJECT_META[key].label} বসানো — স্ক্রু নামান`;
+      }
+
+      if (isLearn) {
+        hudTouchPill.textContent = 'তল স্পর্শ করেছে ✓';
+      }
+    }
+
+    function renderLearnRecordsTable() {
+      const list = state.learnRecords;
+      btnClearLearnTable.hidden = list.length === 0;
+
+      if (list.length === 0) {
+        learnRecordsTbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="p03-table-empty">
+              এখনো কোনো পাঠ নেওয়া হয়নি। উপরে "পাঠ রেকর্ড করুন" বাটনে ক্লিক করুন।
+            </td>
+          </tr>
+        `;
+        outLearnAvgH.textContent = '—';
+        outLearnAvgR.textContent = '—';
+        return;
+      }
+
+      learnRecordsTbody.innerHTML = list
+        .map(
+          (row, idx) => `
+          <tr>
+            <td>পাঠ ${toBanglaDigits(idx + 1)}</td>
+            <td>${row.surfaceLabel}</td>
+            <td class="num">${row.L.toFixed(1)}</td>
+            <td class="num">${row.C}</td>
+            <td class="num">${row.h.toFixed(2)}</td>
+            <td class="num">${row.Rcm.toFixed(2)}</td>
+          </tr>
+        `
+        )
+        .join('');
+
+      const avgH = list.reduce((acc, r) => acc + r.h, 0) / list.length;
+      const avgR = list.reduce((acc, r) => acc + r.Rcm, 0) / list.length;
+      outLearnAvgH.textContent = `${avgH.toFixed(3)} mm`;
+      outLearnAvgR.textContent = `${avgR.toFixed(2)} cm`;
+    }
+
+    function renderPracticalRecordsTable() {
+      const list = state.practical.records;
+      btnClearPracTable.hidden = list.length === 0;
+
+      if (list.length === 0) {
+        pracRecordsTbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="p03-table-empty">
+              এখনো কোনো যাচাইকৃত পাঠ নেই। স্কেল পড়ে মান বসিয়ে যাচাই করুন।
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      pracRecordsTbody.innerHTML = list
+        .map(
+          (row, idx) => `
+          <tr>
+            <td>পাঠ ${toBanglaDigits(idx + 1)}</td>
+            <td>${row.objLabel}</td>
+            <td class="num">${row.L.toFixed(1)}</td>
+            <td class="num">${row.C}</td>
+            <td class="num">${row.h.toFixed(2)}</td>
+            <td class="num">${row.Rcm.toFixed(2)}</td>
+          </tr>
+        `
+        )
+        .join('');
+    }
+
+    function clearPracticalInputs(keepFeedback = false) {
+      [inPracL, inPracC, inPracH, inPracR].forEach((el) => {
+        el.value = '';
+        el.classList.remove('is-invalid');
+      });
+      if (!keepFeedback) {
+        pracFeedback.hidden = true;
+      }
+    }
+
+    function showPracticalFeedback(msg, isSuccess = false, invalidInputs = []) {
+      [inPracL, inPracC, inPracH, inPracR].forEach((el) => el.classList.remove('is-invalid'));
+      invalidInputs.forEach((el) => el && el.classList.add('is-invalid'));
+      pracFeedback.textContent = msg;
+      pracFeedback.className = `p03-feedback ${isSuccess ? 'is-success' : 'is-error'}`;
+      pracFeedback.hidden = false;
+    }
+
+    function mountPracticalObject(key) {
+      const p = state.practical;
+      const changed = p.mountedKey !== key;
+      p.mountedKey = key;
+      if (changed) {
+        p.screwY = PRACTICAL_OPEN_Y;
+        clearPracticalInputs();
+      } else {
+        const minY = getActiveTargetScrewY();
+        if (minY !== null && p.screwY < minY) p.screwY = minY;
+      }
+      sync3DAndReadouts();
+    }
+
+    // =========================================================================
+    // 6. Camera Smooth Transition & Locked Scale Zoom View
+    // =========================================================================
+    const cameraAnim = {
+      active: false,
+      targetPos: new THREE.Vector3(),
+      targetLook: new THREE.Vector3(),
+    };
+
+    function getZoomCameraPose(viewMode = state.viewMode) {
+      if (viewMode === 'full') return getDefaultCameraPose();
+      const screwY = getActiveScrewY();
+      const discReadingY = DISC_ZERO_Y + screwY;
+      const isNarrow = window.innerWidth < 900;
+
+      if (viewMode === 'linear') {
+        // Exact eye-level camera (camera.y ≈ discReadingY, 1°-2.3° tilt) so the circular disc's
+        // bottom rim projects as a dead-flat horizontal line pointing straight at exact mm / 0.5 mm ticks!
+        return isNarrow
+          ? { position: [-8.7, discReadingY + 0.04, 15.4], target: [-8.0, discReadingY - 0.25, 0.0] }
+          : { position: [-8.8, discReadingY + 0.04, 15.2], target: [-8.1, discReadingY - 0.60, 0.0] };
+      }
+
+      // 'circular': ~83° top-down view showing the full 0-49 circular dial, ticks, and left linear-scale junction
+      const discCenterY = discReadingY + DISC_HEIGHT * 0.5;
+      if (isNarrow) {
+        return {
+          position: [-1.8, discCenterY + 43.0, 3.2],
+          target: [-1.8, discCenterY, -1.6],
+        };
+      }
+      const isGuideOpen = document.body.classList.contains('is-guide-open');
+      const tx = isGuideOpen ? -3.3 : -1.8;
+      const tz = isGuideOpen ? 3.2 : 0.4;
+      const dy = isGuideOpen ? 42.5 : 40.5;
+      return {
+        position: [tx, discCenterY + dy, tz + 4.8],
+        target: [tx, discCenterY, tz],
+      };
+    }
+
+    function animateCameraTo(pose) {
+      cameraAnim.targetPos.set(pose.position[0], pose.position[1], pose.position[2]);
+      cameraAnim.targetLook.set(pose.target[0], pose.target[1], pose.target[2]);
+      cameraAnim.active = true;
+    }
+
+    function syncZoomLock() {
+      const locked = state.viewMode !== 'full';
+      controls.enabled = !locked;
+      controls.enableRotate = !locked;
+      controls.enablePan = !locked;
+      controls.enableZoom = !locked;
+      canvas.style.cursor = locked ? 'default' : 'grab';
+    }
+
+    function updateZoomButtonUI() {
+      allViewBtns.forEach((btn) => {
+        const isActive = btn.dataset.view === state.viewMode;
+        btn.classList.toggle('is-active', isActive);
+        btn.setAttribute('aria-pressed', String(isActive));
+      });
+    }
+
+    function setViewMode(nextMode = 'full') {
+      state.viewMode = ['full', 'linear', 'circular'].includes(nextMode) ? nextMode : 'full';
+      updateZoomButtonUI();
+      syncZoomLock();
+      animateCameraTo(getZoomCameraPose(state.viewMode));
+    }
+
+    controls.addEventListener('start', () => {
+      cameraAnim.active = false;
+    });
+
+    canvas.addEventListener(
+      'dblclick',
+      (e) => {
+        if (state.viewMode !== 'full') {
+          e.stopImmediatePropagation();
+          return;
+        }
+        cameraAnim.active = false;
+        state.viewMode = 'full';
+        updateZoomButtonUI();
+        syncZoomLock();
+        const pose = getDefaultCameraPose();
+        camera.position.set(pose.position[0], pose.position[1], pose.position[2]);
+        controls.target.set(pose.target[0], pose.target[1], pose.target[2]);
+        controls.update();
+      },
+      { capture: true }
+    );
+
+    // =========================================================================
+    // 7. 3D Pointer Interaction (Screw Vertical Drag + Glass Surface Drag/Drop & Tap)
+    // =========================================================================
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2();
+    const dragPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+    const dragHitPoint = new THREE.Vector3();
+
+    const dragState = {
+      kind: null, // null | 'screw' | 'object'
+      objectKey: null,
+      startWorld: new THREE.Vector3(),
+      startObjPos: new THREE.Vector3(),
+      startScrewY: 0,
+      startClientX: 0,
+      startClientY: 0,
+      movedPx: 0,
+    };
+
+    function updatePointerNDC(e) {
+      const rect = canvas.getBoundingClientRect();
+      pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    }
+
+    function setupDragPlane(hitWorldPoint, lockZ = false) {
+      if (lockZ) {
+        dragPlane.setFromNormalAndCoplanarPoint(new THREE.Vector3(0, 0, 1), hitWorldPoint);
+        return;
+      }
+      const camDir = new THREE.Vector3();
+      camera.getWorldDirection(camDir);
+      const planeNormal = new THREE.Vector3(camDir.x, 0, camDir.z);
+      if (planeNormal.lengthSq() < 0.001) planeNormal.set(0, 0, 1);
+      else planeNormal.normalize();
+      dragPlane.setFromNormalAndCoplanarPoint(planeNormal, hitWorldPoint);
+    }
+
+    function getHitTrayObjectKey() {
+      if (state.mode !== 'practical') return null;
+      const roots = Object.values(practicalParts);
+      const hits = raycaster.intersectObjects(roots, true);
+      if (hits.length === 0) return null;
+      let node = hits[0].object;
+      while (node && !node.userData.objectKey) {
+        node = node.parent;
+      }
+      return node ? { key: node.userData.objectKey, hit: hits[0] } : null;
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (state.viewMode !== 'full') return;
+      if (e.button !== 0) return;
+      updatePointerNDC(e);
+      raycaster.setFromCamera(pointerNDC, camera);
+
+      const screwHits = raycaster.intersectObjects(screwCarrier.children, true);
+      const objHit = getHitTrayObjectKey();
+
+      const hitScrewFirst =
+        screwHits.length > 0 && (!objHit || screwHits[0].distance <= objHit.hit.distance);
+
+      if (hitScrewFirst) {
+        dragState.kind = 'screw';
+        controls.enabled = false;
+        cameraAnim.active = false;
+        setupDragPlane(screwHits[0].point, false);
+        raycaster.ray.intersectPlane(dragPlane, dragHitPoint);
+        dragState.startWorld.copy(dragHitPoint);
+        dragState.startScrewY = getActiveScrewY();
+        canvas.style.cursor = 'ns-resize';
+      } else if (objHit) {
+        dragState.kind = 'object';
+        dragState.objectKey = objHit.key;
+        dragState.startClientX = e.clientX;
+        dragState.startClientY = e.clientY;
+        dragState.movedPx = 0;
+        controls.enabled = false;
+        cameraAnim.active = false;
+        setupDragPlane(new THREE.Vector3(0, 0, 0), true);
+        raycaster.ray.intersectPlane(dragPlane, dragHitPoint);
+        dragState.startWorld.copy(dragHitPoint);
+        dragState.startObjPos.copy(practicalParts[objHit.key].position);
+        canvas.style.cursor = 'grabbing';
+      } else {
+        return;
+      }
+
+      try {
+        canvas.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignore
+      }
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (state.viewMode !== 'full') {
+        canvas.style.cursor = 'default';
+        return;
+      }
+
+      updatePointerNDC(e);
+      raycaster.setFromCamera(pointerNDC, camera);
+
+      if (!dragState.kind) {
+        const hoverScrew = raycaster.intersectObjects(screwCarrier.children, true).length > 0;
+        const hoverObj = getHitTrayObjectKey() !== null;
+        canvas.style.cursor = hoverScrew ? 'ns-resize' : hoverObj ? 'grab' : 'grab';
+        return;
+      }
+
+      if (dragState.kind === 'screw') {
+        if (raycaster.ray.intersectPlane(dragPlane, dragHitPoint)) {
+          const dy = dragHitPoint.y - dragState.startWorld.y;
+          const dx = dragHitPoint.x - dragState.startWorld.x;
+          // Support intuitive vertical up/down drag OR horizontal twist drag on circular disc/knob
+          const deltaMm = dy * 0.45 + dx * 0.18;
+          if (state.mode === 'learn') {
+            const newH = Math.max(0.50, Math.min(4.50, Math.abs(dragState.startScrewY + deltaMm)));
+            state.hMm = Math.round(newH * 100) / 100;
+            sliderH.value = state.hMm.toFixed(2);
+          } else {
+            const targetMin = getActiveTargetScrewY();
+            const minAllowed = targetMin !== null ? targetMin : -4.60;
+            const rawY = dragState.startScrewY + deltaMm;
+            const clampedY = Math.max(minAllowed, Math.min(MAX_SCREW_MM, rawY));
+            state.practical.screwY = Math.round(clampedY * 100) / 100;
+          }
+          sync3DAndReadouts();
+        }
+      } else if (dragState.kind === 'object') {
+        dragState.movedPx = Math.max(
+          dragState.movedPx,
+          Math.hypot(e.clientX - dragState.startClientX, e.clientY - dragState.startClientY)
+        );
+        if (raycaster.ray.intersectPlane(dragPlane, dragHitPoint)) {
+          const part = practicalParts[dragState.objectKey];
+          part.scale.setScalar(0.32);
+          part.position.x = dragState.startObjPos.x + (dragHitPoint.x - dragState.startWorld.x);
+          part.position.y = dragState.startObjPos.y + (dragHitPoint.y - dragState.startWorld.y);
+          const nearDropZone = Math.hypot(part.position.x, part.position.y) < 10.5;
+          dropGhost.visible = nearDropZone;
+        }
+      }
+    });
+
+    function finishPointerDrag(e) {
+      if (!dragState.kind) return;
+
+      if (dragState.kind === 'object') {
+        const key = dragState.objectKey;
+        const part = practicalParts[key];
+        const nearDropZone = Math.hypot(part.position.x, part.position.y) < 10.5;
+        dropGhost.visible = false;
+
+        if (dragState.movedPx < 8 || nearDropZone) {
+          mountPracticalObject(key);
+        } else {
+          if (state.practical.mountedKey === key) {
+            state.practical.mountedKey = null;
+          }
+          sync3DAndReadouts();
+        }
+      }
+
+      dragState.kind = null;
+      dragState.objectKey = null;
+      syncZoomLock();
+
+      if (e && canvas.hasPointerCapture?.(e.pointerId)) {
+        try {
+          canvas.releasePointerCapture(e.pointerId);
+        } catch {
+          // Ignore
+        }
+      }
+    }
+
+    canvas.addEventListener('pointerup', finishPointerDrag);
+    canvas.addEventListener('pointercancel', finishPointerDrag);
+
+    // =========================================================================
+    // 8. Event Listeners (Learn Mode, Practical Mode, Guide & Theme)
+    // =========================================================================
+    btnSurfaceConvex.addEventListener('click', () => {
+      state.surfaceType = 'convex';
+      sync3DAndReadouts();
+      if (state.viewMode !== 'full') animateCameraTo(getZoomCameraPose());
+      guide?.refresh();
+    });
+
+    btnSurfaceConcave.addEventListener('click', () => {
+      state.surfaceType = 'concave';
+      sync3DAndReadouts();
+      if (state.viewMode !== 'full') animateCameraTo(getZoomCameraPose());
+      guide?.refresh();
+    });
+
+    sliderH.addEventListener('input', () => {
+      state.hMm = Math.round(parseFloat(sliderH.value) * 100) / 100;
+      sync3DAndReadouts();
+      if (state.viewMode !== 'full') animateCameraTo(getZoomCameraPose());
+      guide?.refresh();
+    });
+
+    sliderD.addEventListener('input', () => {
+      state.dMm = parseInt(sliderD.value, 10);
+      sync3DAndReadouts();
+      guide?.refresh();
+    });
+
+    allViewBtns.forEach((btn) => {
+      btn.addEventListener('click', () => setViewMode(btn.dataset.view));
+    });
+
+    btnRecord.addEventListener('click', () => {
+      const r = computeSpherometerReadings();
+      state.learnRecords.push({
+        surfaceLabel: state.surfaceType === 'convex' ? 'উত্তল' : 'অবতল',
+        L: r.L,
+        C: r.C,
+        h: r.hMm,
+        Rcm: r.Rcm,
+      });
+      renderLearnRecordsTable();
+    });
+
+    btnClearLearnTable.addEventListener('click', () => {
+      state.learnRecords = [];
+      renderLearnRecordsTable();
+    });
+
+    // Practical Mode Events
+    btnNewObjects.addEventListener('click', () => {
+      randomizePracticalTargets();
+      rebuildPracticalGlassMeshes();
+      clearPracticalInputs();
+      sync3DAndReadouts();
+    });
+
+    pracPickBtns.forEach((btn) => {
+      btn.addEventListener('click', () => mountPracticalObject(btn.dataset.pick));
+    });
+
+    sliderPracScrew.addEventListener('input', () => {
+      const p = state.practical;
+      const targetMin = getActiveTargetScrewY();
+      const minAllowed = targetMin !== null ? targetMin : -4.60;
+      const raw = parseFloat(sliderPracScrew.value);
+      const clamped = Math.max(minAllowed, Math.min(MAX_SCREW_MM, raw));
+      p.screwY = Math.round(clamped * 100) / 100;
+      sync3DAndReadouts();
+      if (state.viewMode !== 'full') animateCameraTo(getZoomCameraPose());
+    });
+
+    btnVerifyRecord.addEventListener('click', () => {
+      const p = state.practical;
+      const key = p.mountedKey;
+      if (!key) {
+        showPracticalFeedback('প্রথমে ট্রে থেকে একটি কাচতল স্ফেরোমিটারের নিচে বসান।');
+        return;
+      }
+
+      if (isCurrentPracticalRecorded()) {
+        showPracticalFeedback(
+          'এই পাঠটি ইতিমধ্যে রেকর্ড করা হয়েছে। নতুন পাঠ নিতে অন্য তল বা "নতুন তল" বাটনে ক্লিক করুন।'
+        );
+        return;
+      }
+
+      const readings = computeSpherometerReadings();
+      if (!readings.isTouching) {
+        showPracticalFeedback('স্ক্রু এখনো কাচতল স্পর্শ করেনি। স্ক্রু নিচে নামিয়ে স্পর্শ করান।');
+        return;
+      }
+
+      const userL = parseLocalizedNumber(inPracL.value);
+      const userC = parseLocalizedNumber(inPracC.value);
+      const userH = parseLocalizedNumber(inPracH.value);
+      const userRcm = parseLocalizedNumber(inPracR.value);
+
+      if (Number.isNaN(userL) || Number.isNaN(userC) || Number.isNaN(userH) || Number.isNaN(userRcm)) {
+        showPracticalFeedback('অনুগ্রহ করে ৪টি ঘরেই সঠিক সংখ্যা লিখুন।');
+        return;
+      }
+
+      const expectedL = readings.L;
+      const expectedC = readings.C;
+      const expectedH = p.dims[key];
+      const expectedRmm = (p.givenD * p.givenD) / (6 * expectedH) + expectedH / 2;
+      const expectedRcm = expectedRmm / 10;
+
+      // Step 1: Exact L (0.5 mm step magnitude; allow negative sign if concave)
+      const absUserL = Math.abs(userL);
+      if (Math.abs(absUserL - expectedL) >= 0.001) {
+        showPracticalFeedback(
+          'রৈখিক স্কেল পাঠ (L) ঠিক হয়নি। জুম করে দেখুন 0 দাগ থেকে চাকতিটি কত mm (0.5 mm পরপর) অতিক্রম করেছে।',
+          false,
+          [inPracL]
+        );
+        return;
+      }
+
+      // Step 2: Exact C
+      if (Math.abs(userC - expectedC) >= 0.001 || !Number.isInteger(userC)) {
+        showPracticalFeedback(
+          'বৃত্তাকার স্কেল ভাগসংখ্যা (C) ঠিক হয়নি, জুম করে রৈখিক স্কেলের কিনারায় কোন দাগ মিলেছে তা দেখুন।',
+          false,
+          [inPracC]
+        );
+        return;
+      }
+
+      // Step 3: Check h = L + C × 0.01 (±0.02 fixed rounding tolerance)
+      if (Math.abs(userH - expectedH) > 0.02 + 1e-6) {
+        showPracticalFeedback(
+          'উচ্চতা/গভীরতা (h)-এর হিসাব সঠিক হয়নি। সূত্র ব্যবহার করুন: h = L + (C × 0.01) mm।',
+          false,
+          [inPracH]
+        );
+        return;
+      }
+
+      // Step 4: Check R = (d² / 6h + h / 2) in cm (strict ±0.02 fixed rounding tolerance; no % tolerance)
+      if (Math.abs(userRcm - expectedRcm) > 0.02 + 1e-6) {
+        if (Math.abs(userRcm - expectedRmm) <= 0.25) {
+          showPracticalFeedback(
+            'আপনি সম্ভবত ব্যাসার্ধ (R) মিলিমিটারে লিখেছেন! সেন্টিমিটার (cm) এককে পেতে 10 দিয়ে ভাগ করুন।',
+            false,
+            [inPracR]
+          );
+        } else {
+          showPracticalFeedback(
+            'বক্রতার ব্যাসার্ধ (R)-এর মান সঠিক হয়নি — সূত্র R = (d² / 6h) + (h / 2) দিয়ে 10 ভাগ করে cm এককে প্রকৃত মানের কাছাকাছি (±0.02 সীমার মধ্যে) ২ দশমিক স্থানে লিখুন।',
+            false,
+            [inPracR]
+          );
+        }
+        return;
+      }
+
+      // Success! Record into Practical Table
+      p.records.push({
+        roundId: p.roundId,
+        objKey: key,
+        objLabel: OBJECT_META[key].label,
+        L: expectedL,
+        C: expectedC,
+        h: expectedH,
+        Rcm: userRcm,
+      });
+      renderPracticalRecordsTable();
+      sync3DAndReadouts();
+      showPracticalFeedback(
+        'অভিনন্দন! সব হিসাব সঠিক হয়েছে এবং পাঠটি প্র্যাকটিক্যাল খাতার ছকে রেকর্ড করা হয়েছে ✓',
+        true
+      );
+      showCompletionModal({
+        labTitle: 'P-03: স্ফেরোমিটার (গোলীয় তলের বক্রতার ব্যাসার্ধ নির্ণয়)',
+        resultSummary: `তল: ${OBJECT_META[key].label} · উচ্চতা/গভীরতা (h) = ${expectedH.toFixed(2)} mm · বক্রতার ব্যাসার্ধ (R) = ${userRcm.toFixed(2)} cm`,
+        nextLabUrl: '../p04-parallelogram/index.html',
+        nextLabTitle: 'P-04: ভেক্টর সামান্তরিক সূত্র',
+      });
+    });
+
+    btnClearPracTable.addEventListener('click', () => {
+      state.practical.records = [];
+      pracFeedback.hidden = true;
+      renderPracticalRecordsTable();
+      sync3DAndReadouts();
+    });
+
+    function applyModeChange(newMode) {
+      state.mode = newMode;
+      state.viewMode = 'full';
+      updateZoomButtonUI();
+      syncZoomLock();
+
+      if (newMode === 'learn') {
+        paneLearn.hidden = false;
+        panePractical.hidden = true;
+      } else {
+        paneLearn.hidden = true;
+        panePractical.hidden = false;
+        randomizePracticalTargets();
+        rebuildPracticalGlassMeshes();
+        clearPracticalInputs();
+      }
+
+      sync3DAndReadouts();
+      animateCameraTo(getDefaultCameraPose());
+    }
+
+    // =========================================================================
+    // 9. Reusable Welcome Modal, Mode Switcher & 7-Step Guided Tour
+    // =========================================================================
+    function ensureGuideView(targetView = 'full') {
+      if (state.viewMode !== targetView) {
+        setViewMode(targetView);
+      } else {
+        animateCameraTo(getZoomCameraPose(targetView));
+      }
+    }
+
+    guide = initLabGuide({
+      labName: 'স্ফেরোমিটার',
+      stage: shell.stage,
+      panel,
+      learnPane: paneLearn,
+      practicalPane: panePractical,
+      onModeChange: applyModeChange,
+      onGuideStart: () => {
+        if (state.viewMode === 'full') animateCameraTo(getDefaultCameraPose());
+      },
+      onGuideClose: () => {
+        if (state.mode === 'learn' && state.viewMode === 'full') {
+          animateCameraTo(getDefaultCameraPose());
+        }
+      },
+      steps: [
+        {
+          title: 'স্ফেরোমিটারের অংশ পরিচিতি',
+          getBody: () =>
+            'সমবাহু ত্রিভুজের মতো তিনটি স্থির পা (পাগুলোর গড় দূরত্ব d), মাঝখানে প্যাঁচানো উল্লম্ব স্ক্রু, ওপরে ৫০ ভাগের ঘূর্ণায়মান বৃত্তাকার চাকতি এবং এর পাশে −৫ থেকে +৫ mm পর্যন্ত ০.৫ mm পরপর দাগকাটা উল্লম্ব রৈখিক স্কেল রয়েছে।',
+          tip: null,
+          onEnter: () => ensureGuideView('full'),
+        },
+        {
+          title: 'তল নির্বাচন ও স্ক্রু স্পর্শ করানো',
+          getBody: () =>
+            'ডান পাশে "উত্তল তল" বা "অবতল তল" বেছে নিন এবং উচ্চতা/গভীরতা (h) স্লাইডার সরিয়ে দেখুন—উত্তল তলে স্ক্রু ০-এর ওপরে ওঠে ও অবতল তলে ০-এর নিচে নেমে কাচতলটি স্পর্শ করে।',
+          tip: () => {
+            const r = computeSpherometerReadings();
+            const modeTxt = state.surfaceType === 'convex' ? 'উত্তল তল' : 'অবতল তল';
+            return {
+              kind: 'success',
+              text: `✓ তল স্পর্শ করেছে! (${modeTxt}: h = ${r.hMm.toFixed(2)} mm, d = ${r.dMm} mm)`,
+            };
+          },
+          highlightSelector: '#group-learn-h',
+          onEnter: () => ensureGuideView('full'),
+        },
+        {
+          title: 'স্কেল জুম ভিউ',
+          getBody: () =>
+            'রৈখিক ও বৃত্তাকার স্কেল স্পষ্টভাবে পড়ার জন্য ওপরে দুটি আলাদা জুম অপশন দেওয়া আছে: \'রৈখিক স্কেল জুম\' ও \'বৃত্তাকার স্কেল জুম\'। উভয় অবস্থায় স্কেল স্থির রাখা হয়েছে।',
+          tip: {
+            kind: 'info',
+            text: 'এখন রৈখিক স্কেল জুম চালু আছে; চাকতির কিনারাটি রৈখিক স্কেলের কোন দাগে আছে তা দেখুন।',
+          },
+          onEnter: () => {
+            ensureGuideView('linear');
+            if (window.innerWidth < 900) {
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+          },
+        },
+        {
+          title: 'রৈখিক স্কেল পাঠ (L) নির্ণয়',
+          getBody: () => {
+            const r = computeSpherometerReadings();
+            const dirTxt =
+              state.surfaceType === 'convex'
+                ? '০ দাগ থেকে ওপরের দিকে'
+                : '০ দাগ থেকে নিচের দিকে';
+            return `রৈখিক স্কেল জুমে দেখুন—বৃত্তাকার চাকতির কিনারাটি রৈখিক স্কেলের ${dirTxt} ঠিক ${r.L.toFixed(1)} mm দাগ অতিক্রম করেছে। তাই রৈখিক স্কেল পাঠ L = ${r.L.toFixed(1)} mm।`;
+          },
+          tip: () => ({
+            kind: 'info',
+            text: `বর্তমান পাঠ: L = ${computeSpherometerReadings().L.toFixed(1)} mm (পিচ = 0.5 mm)`,
+          }),
+          highlightSelector: '#card-out-l',
+          onEnter: () => ensureGuideView('linear'),
+        },
+        {
+          title: 'বৃত্তাকার স্কেল ভাগসংখ্যা (C) নির্ণয়',
+          getBody: () => {
+            const r = computeSpherometerReadings();
+            const extra = (r.C * LC_MM).toFixed(2);
+            return `এবার বৃত্তাকার স্কেল জুমে দেখুন—রৈখিক স্কেলের কিনারার সাথে বৃত্তাকার চাকতির সবুজ ${r.C} নম্বর দাগটি সরাসরি মিলে গেছে। এখানে LC = 0.01 mm, তাই অতিরিক্ত পাঠ = ${r.C} × 0.01 = ${extra} mm।`;
+          },
+          tip: () => {
+            const r = computeSpherometerReadings();
+            return {
+              kind: 'success',
+              text: `সুতরাং C = ${r.C} এবং C × LC = ${(r.C * LC_MM).toFixed(2)} mm`,
+            };
+          },
+          highlightSelector: '#card-out-c',
+          onEnter: () => ensureGuideView('circular'),
+        },
+        {
+          title: 'উচ্চতা (h) ও বক্রতার ব্যাসার্ধ (R) হিসাব',
+          getBody: () => {
+            const r = computeSpherometerReadings();
+            const extra = (r.C * LC_MM).toFixed(2);
+            return `h = ${r.L.toFixed(1)} + ${extra} = ${r.hMm.toFixed(2)} mm। এবার R = (${r.dMm}² / 6×${r.hMm.toFixed(2)}) + (${r.hMm.toFixed(2)} / 2) = ${r.Rmm.toFixed(2)} mm = ${r.Rcm.toFixed(2)} cm।`;
+          },
+          tip: () => {
+            const r = computeSpherometerReadings();
+            return {
+              kind: 'info',
+              text: `প্রকৃত ব্যাসার্ধ R = ${r.Rcm.toFixed(2)} cm (${r.Rmm.toFixed(2)} mm)`,
+            };
+          },
+          highlightSelector: '#card-out-h, #card-out-r',
+          onEnter: () => ensureGuideView('circular'),
+        },
+        {
+          title: 'ফোকাস দূরত্ব (f) ও পাঠ রেকর্ড',
+          getBody: () => {
+            const r = computeSpherometerReadings();
+            return `গোলীয় দর্পণ/তলের ফোকাস দূরত্ব f = R / 2 = ${r.Rcm.toFixed(2)} / 2 = ${r.fcm.toFixed(2)} cm। "পাঠ রেকর্ড করুন" চেপে খাতায় সংরক্ষণ করুন, এরপর প্র্যাকটিক্যাল পরীক্ষা শুরু করুন!`;
+          },
+          tip: { kind: 'info', text: 'আপনি মান পরিবর্তন করে একাধিকবার পাঠ নিয়ে গড় R বের করতে পারবেন।' },
+          highlightSelector: '#card-out-f, #btn-record',
+          onEnter: () => ensureGuideView('full'),
+        },
+      ],
+    });
+
+    function resetLabState() {
+      state.surfaceType = DEFAULTS.surfaceType;
+      state.hMm = DEFAULTS.hMm;
+      state.dMm = DEFAULTS.dMm;
+      state.viewMode = DEFAULTS.viewMode;
+
+      sliderH.value = DEFAULTS.hMm.toFixed(2);
+      sliderD.value = String(DEFAULTS.dMm);
+
+      if (state.mode === 'practical') {
+        randomizePracticalTargets();
+        rebuildPracticalGlassMeshes();
+        clearPracticalInputs();
+      }
+
+      updateZoomButtonUI();
+      syncZoomLock();
+      sync3DAndReadouts();
+      animateCameraTo(getDefaultCameraPose());
+    }
+
+    // Re-sync translucent glass shade if user switches Dark/Light theme
+    const themeObserver = new MutationObserver(() => {
+      lastLearnSurfaceKey = '';
+      rebuildLearnGlassIfNeeded();
+      if (state.mode === 'practical') {
+        rebuildPracticalGlassMeshes();
+        applyPracticalObjectsPlacement();
+      }
+    });
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+    window.addEventListener('resize', () => {
+      if (!dragState.kind) {
+        animateCameraTo(getZoomCameraPose(state.viewMode));
+      }
+    });
+
+    // =========================================================================
+    // 10. Initial Sync & Render Loop Smooth Interpolation
+    // =========================================================================
+    rebuildPracticalGlassMeshes();
+    renderLearnRecordsTable();
+    renderPracticalRecordsTable();
+    updateZoomButtonUI();
+    syncZoomLock();
+    sync3DAndReadouts();
+
+    shell.startLoop((dt) => {
+      if (cameraAnim.active) {
+        const alpha = 1 - Math.exp(-8.5 * dt);
+        camera.position.lerp(cameraAnim.targetPos, alpha);
+        controls.target.lerp(cameraAnim.targetLook, alpha);
+        const posDist = camera.position.distanceTo(cameraAnim.targetPos);
+        const tgtDist = controls.target.distanceTo(cameraAnim.targetLook);
+        if (posDist < 0.01 && tgtDist < 0.01) {
+          camera.position.copy(cameraAnim.targetPos);
+          controls.target.copy(cameraAnim.targetLook);
+          cameraAnim.active = false;
+        }
+      }
+    });
+  </script>
+</body>
+</html>

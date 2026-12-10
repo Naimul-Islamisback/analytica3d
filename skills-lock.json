@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "inkworks": {
+      "commit": "8769b7d4191088a94448294d7bd28ae84d34906c",
+      "computedHash": "1d9a5bebf799b77822ef5e5c1a92de7ad5f32dbc63f3314918011c073d24fc70",
+      "skillPath": "skills/inkworks/SKILL.md",
+      "source": "Moh4696/inkworks-skill",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

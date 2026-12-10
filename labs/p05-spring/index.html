@@ -1,0 +1,2323 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>P-05: স্প্রিং ধ্রুবক নির্ণয় (হুকের সূত্র) — অ্যানালিটিকা ৩ডি ফিজিক্স ল্যাব</title>
+  <link rel="icon" href="data:,">
+  <meta name="description" content="হেলিক্যাল স্প্রিংয়ে বাটখারা ঝুলিয়ে প্রসারণ পরিমাপ, F বনাম x লেখচিত্র অঙ্কন এবং হুকের সূত্রের সাহায্যে স্প্রিং ধ্রুবক নির্ণয়ের ৩ডি ব্যবহারিক ল্যাব।">
+  <link rel="stylesheet" href="../../core/analytica-theme.css?v=2">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../../vendor/three/three.module.js",
+        "three/addons/": "../../vendor/three/addons/"
+      }
+    }
+  </script>
+  <style>
+    .p05-view-group {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .p05-view-btn {
+      padding: 7px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--hairline-strong);
+      background-color: var(--surface);
+      color: var(--ink-2);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.25;
+      transition: all 0.15s ease;
+    }
+
+    .p05-view-btn:hover {
+      border-color: var(--brand-blue);
+      color: var(--ink);
+    }
+
+    .p05-view-btn.is-active[data-view="full"] {
+      background-color: var(--ink);
+      border-color: var(--ink);
+      color: var(--surface);
+      font-weight: 700;
+    }
+
+    .p05-view-btn.is-active[data-view="zoom"] {
+      background-color: var(--green);
+      border-color: var(--green);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .p05-hud-views {
+      pointer-events: auto;
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .p05-hud-btn {
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .p05-hud-btn:hover {
+      border-color: var(--brand-blue);
+      color: var(--brand-blue);
+    }
+
+    .p05-hud-btn.is-active[data-view="full"] {
+      background-color: var(--ink);
+      border-color: var(--ink);
+      color: var(--surface);
+    }
+
+    .p05-hud-btn.is-active[data-view="zoom"] {
+      background-color: var(--green);
+      border-color: var(--green);
+      color: #ffffff;
+    }
+
+    .p05-status-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+      border: 1px solid var(--hairline);
+      background-color: var(--surface);
+    }
+
+    .p05-status-banner.is-valid {
+      border-color: var(--green);
+      background-color: var(--green-soft);
+      color: var(--green);
+    }
+
+    .p05-status-banner.is-warn {
+      border-color: var(--amber);
+      background-color: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .p05-status-banner.is-info {
+      border-color: var(--brand-blue);
+      background-color: var(--blue-soft);
+      color: var(--brand-blue);
+    }
+
+    .p05-mini-btn {
+      flex-shrink: 0;
+      padding: 4px 8px;
+      border-radius: 4px;
+      border: 1px solid currentColor;
+      background: transparent;
+      color: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .p05-mini-btn:hover {
+      background-color: var(--surface);
+    }
+
+    .p05-mass-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .p05-mass-btn {
+      padding: 8px 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--hairline-strong);
+      background-color: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .p05-mass-btn.is-add {
+      border-color: var(--brand-blue);
+      background-color: var(--blue-soft);
+      color: var(--brand-blue);
+    }
+
+    .p05-mass-btn.is-add:hover:not(:disabled) {
+      background-color: var(--brand-blue);
+      color: #ffffff;
+    }
+
+    .p05-mass-btn.is-sub:hover:not(:disabled) {
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .p05-mass-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .p05-graph-card {
+      background-color: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-sm);
+      padding: 10px 10px 8px;
+    }
+
+    .p05-graph-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+
+    .p05-graph-caption {
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--ink-2);
+    }
+
+    .p05-graph-slope {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--green);
+    }
+
+    .p05-table {
+      font-size: 11px;
+      min-width: 100%;
+    }
+
+    .p05-table th,
+    .p05-table td {
+      padding: 5px 4px;
+      white-space: nowrap;
+    }
+
+    .p05-table-empty {
+      padding: 14px 10px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+
+    .p05-avg-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .p05-clear-link {
+      border: none;
+      background: transparent;
+      color: var(--red);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    .p05-clear-link:hover {
+      text-decoration: underline;
+    }
+
+    .p05-input-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .p05-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .p05-field label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+
+    .p05-input {
+      width: 100%;
+      height: 35px;
+      padding: 0 9px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--hairline-strong);
+      background-color: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .p05-input:focus {
+      border-color: var(--brand-blue);
+      box-shadow: 0 0 0 2px var(--blue-soft);
+    }
+
+    .p05-input.is-invalid {
+      border-color: var(--red);
+      background-color: var(--red-soft);
+    }
+
+    .p05-feedback {
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.5;
+      border: 1px solid transparent;
+    }
+
+    .p05-feedback.is-error {
+      background-color: var(--red-soft);
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .p05-feedback.is-success {
+      background-color: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .p05-obj-pills {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .p05-obj-pill {
+      padding: 7px 5px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--hairline-strong);
+      background-color: var(--surface);
+      color: var(--ink-2);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .p05-obj-pill:hover {
+      border-color: var(--brand-blue);
+      color: var(--ink);
+    }
+
+    .p05-obj-pill.is-active {
+      background-color: var(--blue-soft);
+      border-color: var(--brand-blue);
+      color: var(--brand-blue);
+      font-weight: 700;
+    }
+
+    .p05-verify-btn {
+      width: 100%;
+    }
+  </style>
+</head>
+<body class="lab-body">
+  <div id="app"></div>
+
+  <script type="module">
+    import {
+      THREE,
+      INK_COLORS,
+      initLabShell,
+      createInkPart,
+      createInkGhost,
+    } from '../../core/lab-shell.js';
+    import {
+      initLabGuide,
+      showCompletionModal,
+      toBanglaDigits,
+    } from '../../core/lab-guide.js';
+
+    // =========================================================================
+    // 1. Physics Constants, Coordinate System (1 unit = 1 cm) & State
+    // =========================================================================
+    const G_ACCEL = 9.8; // m/s²
+    const RULER_TOP_Y = 14.5; // 0.0 cm reading mark in world Y
+    const SPRING_TOP_Y = 18.8; // Upper clamp hook point
+    const RULER_X = 4.35; // Ruler center X (left reading edge at 4.35 - 1.5 = 2.85)
+    const RULER_WIDTH = 3.0;
+    const RULER_LEFT_X = RULER_X - RULER_WIDTH / 2; // +2.85
+    const STAND_ROD_X = -7.2;
+    const BASE_TOP_Y = -17.5;
+    const TRAY_TOP_Y = -22.2;
+
+    function scaleCmToWorldY(cm) {
+      return RULER_TOP_Y - cm;
+    }
+
+    const SPRING_META = {
+      soft: {
+        label: 'নরম স্প্রিং',
+        shortLabel: 'নরম',
+        trayX: -8.6,
+        coilR: 1.05,
+        wireR: 0.13,
+        turns: 14,
+        fill: '#dbeafe',
+      },
+      medium: {
+        label: 'মাঝারি স্প্রিং',
+        shortLabel: 'মাঝারি',
+        trayX: -1.2,
+        coilR: 0.96,
+        wireR: 0.17,
+        turns: 14,
+        fill: '#dce2ec',
+      },
+      stiff: {
+        label: 'শক্ত স্প্রিং',
+        shortLabel: 'শক্ত',
+        trayX: 6.2,
+        coilR: 0.88,
+        wireR: 0.215,
+        turns: 14,
+        fill: '#e7e2d4',
+      },
+    };
+
+    const DEFAULTS = {
+      massG: 150,
+      k: 25,
+      l0: 4.0,
+    };
+
+    const state = {
+      mode: 'learn', // 'learn' | 'practical'
+      viewMode: 'full', // 'full' | 'zoom'
+      massG: DEFAULTS.massG,
+      k: DEFAULTS.k,
+      l0: DEFAULTS.l0,
+      learnRecords: [],
+      practical: {
+        roundId: 0,
+        springs: {
+          soft: { k: 20, l0: 3.0 },
+          medium: { k: 32, l0: 3.5 },
+          stiff: { k: 46, l0: 4.0 },
+        },
+        selectedKey: 'soft',
+        massG: 0,
+        records: [],
+      },
+    };
+
+    // Damped Harmonic Oscillator state (tracks l in cm)
+    const osc = {
+      currentL: DEFAULTS.l0 + ((DEFAULTS.massG / 1000) * G_ACCEL) / DEFAULTS.k * 100,
+      velocityL: 0,
+      targetL: DEFAULTS.l0 + ((DEFAULTS.massG / 1000) * G_ACCEL) / DEFAULTS.k * 100,
+      settled: true,
+    };
+
+    let guide = null;
+
+    function randomInt(minVal, maxVal) {
+      return minVal + Math.floor(Math.random() * (maxVal - minVal + 1));
+    }
+
+    function randomStep(minVal, maxVal, step = 0.1) {
+      const count = Math.round((maxVal - minVal) / step);
+      return Number((minVal + Math.floor(Math.random() * (count + 1)) * step).toFixed(2));
+    }
+
+    function randomizePracticalSprings() {
+      const p = state.practical;
+      p.roundId += 1;
+      p.springs = {
+        soft: { k: randomInt(15, 24), l0: randomStep(2.0, 4.8, 0.2) },
+        medium: { k: randomInt(26, 38), l0: randomStep(2.2, 4.8, 0.2) },
+        stiff: { k: randomInt(40, 55), l0: randomStep(2.0, 5.0, 0.2) },
+      };
+      p.selectedKey = 'soft';
+      p.massG = 0;
+    }
+    randomizePracticalSprings();
+
+    function parseLocalizedNumber(raw) {
+      if (raw === null || raw === undefined) return NaN;
+      const cleaned = String(raw)
+        .trim()
+        .replace(/[০-৯]/g, (ch) => String('০১২৩৪৫৬৭৮৯'.indexOf(ch)))
+        .replace(/−/g, '-')
+        .replace(/,/g, '.')
+        .replace(/\s+/g, '');
+      if (!cleaned) return NaN;
+      return Number(cleaned);
+    }
+
+    function getActiveSpringConfig() {
+      if (state.mode === 'learn') {
+        const t = (state.k - 15) / 45;
+        return {
+          key: 'learn',
+          massG: state.massG,
+          k: state.k,
+          l0: state.l0,
+          coilR: 1.04 - t * 0.16,
+          wireR: 0.13 + t * 0.085,
+          turns: 14,
+          fill: '#dce2ec',
+        };
+      }
+      const p = state.practical;
+      const key = p.selectedKey;
+      const cfg = p.springs[key];
+      const meta = SPRING_META[key];
+      return {
+        key,
+        massG: p.massG,
+        k: cfg.k,
+        l0: cfg.l0,
+        coilR: meta.coilR,
+        wireR: meta.wireR,
+        turns: meta.turns,
+        fill: meta.fill,
+      };
+    }
+
+    function computePhysics() {
+      const cfg = getActiveSpringConfig();
+      const mKg = cfg.massG / 1000;
+      const forceN = mKg * G_ACCEL;
+      const xM = forceN / cfg.k;
+      const xCm = xM * 100;
+      const finalL = cfg.l0 + xCm;
+      return {
+        massG: cfg.massG,
+        mKg,
+        forceN,
+        l0: cfg.l0,
+        finalL,
+        xCm,
+        xM,
+        k: cfg.k,
+        cfg,
+      };
+    }
+
+    function isCurrentPracticalRecorded() {
+      const p = state.practical;
+      if (p.massG <= 0) return false;
+      return p.records.some(
+        (r) => r.roundId === p.roundId && r.springKey === p.selectedKey && r.massG === p.massG
+      );
+    }
+
+    function getDefaultCameraPose() {
+      const isNarrow = window.innerWidth < 900;
+      const isGuideOpen = document.body.classList.contains('is-guide-open');
+      if (state.mode === 'practical') {
+        return isNarrow
+          ? { position: [-0.8, -1.2, 82.0], target: [-0.8, -1.2, 0.0] }
+          : { position: [-0.8, -1.0, 74.5], target: [-0.8, -1.2, 0.0] };
+      }
+      if (isNarrow) {
+        return { position: [-0.8, 1.0, 72.0], target: [-0.8, 1.0, 0.0] };
+      }
+      if (isGuideOpen) {
+        return { position: [-4.6, 0.6, 70.0], target: [-4.6, 0.6, 0.0] };
+      }
+      return { position: [-0.8, 1.0, 66.5], target: [-0.8, 1.0, 0.0] };
+    }
+
+    // =========================================================================
+    // 2. Initialize Analytica 3D Lab Shell
+    // =========================================================================
+    const initialPose = getDefaultCameraPose();
+    const shell = initLabShell({
+      title: 'P-05: স্প্রিং ধ্রুবক নির্ণয় (হুকের সূত্র)',
+      backHref: '../../index.html',
+      camera: {
+        fov: 38,
+        near: 0.1,
+        far: 260,
+        position: initialPose.position,
+        target: initialPose.target,
+      },
+      controls: {
+        minDistance: 7.0,
+        maxDistance: 120.0,
+        enablePan: true,
+      },
+      onReset: () => resetLabState(),
+    });
+
+    const { scene, camera, controls, panel, hudTop, canvas } = shell;
+
+    // =========================================================================
+    // 3. Build Dual-Mode Control Panel UI (100% Bangla + Live F–x Graph)
+    // =========================================================================
+    hudTop.innerHTML = `
+      <div class="p05-hud-views" role="group" aria-label="ক্যামেরা ভিউ নির্বাচন">
+        <button type="button" class="stage-pill p05-hud-btn is-active" id="hud-view-full" data-view="full">
+          🔭 পূর্ণ দৃশ্য
+        </button>
+        <button type="button" class="stage-pill p05-hud-btn" id="hud-view-zoom" data-view="zoom">
+          🔍 স্কেল জুম ভিউ
+        </button>
+      </div>
+      <span class="stage-pill" id="hud-status-pill">হুকের সূত্র: F = kx ✓</span>
+    `;
+
+    panel.innerHTML = `
+      <!-- ===================== LEARN MODE ===================== -->
+      <div class="lab-mode-pane" id="pane-learn">
+        <section class="panel-section">
+          <h2 class="section-heading">
+            <span>হুকের সূত্র ও স্প্রিং ধ্রুবক</span>
+            <span class="badge badge-blue">g = 9.8 m/s²</span>
+          </h2>
+          <div class="formula-card">
+            <div class="formula-title">গাণিতিক সূত্রাবলি (হুকের সূত্র: F = kx)</div>
+            <div class="formula-expr">F = m × g   [m কেজিতে]</div>
+            <div class="formula-expr">x = l − l₀   [m = x(cm) / 100]</div>
+            <div class="formula-expr">k = F / x   (N/m)</div>
+            <div class="formula-note">
+              স্থিতিস্থাপক সীমার মধ্যে স্প্রিংয়ের প্রসারণ (x) প্রযুক্ত বলের (F) সমানুপাতিক; F বনাম x লেখচিত্রের ঢালই স্প্রিং ধ্রুবক k।
+            </div>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <h2 class="section-heading">
+            <span>সিমুলেশন নিয়ন্ত্রণ</span>
+            <span class="badge badge-green">হুকের সূত্র: F = kx</span>
+          </h2>
+
+          <div class="control-group" id="group-learn-mass">
+            <div class="control-label-row">
+              <label for="slider-mass" style="color: var(--brand-blue); font-weight: 700;">ঝোলানো ভর (m)</label>
+              <span class="control-value" id="val-mass">150 g</span>
+            </div>
+            <input
+              type="range"
+              id="slider-mass"
+              class="lab-slider"
+              min="0"
+              max="300"
+              step="50"
+              value="150"
+            >
+          </div>
+
+          <div class="control-group" id="group-learn-k">
+            <div class="control-label-row">
+              <label for="slider-k" style="color: var(--amber); font-weight: 700;">স্প্রিং ধ্রুবক (k)</label>
+              <span class="control-value" id="val-k">25 N/m</span>
+            </div>
+            <input
+              type="range"
+              id="slider-k"
+              class="lab-slider"
+              min="15"
+              max="60"
+              step="1"
+              value="25"
+            >
+          </div>
+
+          <div class="p05-status-banner is-valid" id="learn-status-banner">
+            <span id="learn-status-text">সাম্যাবস্থায় স্থির ✓ — সূচক পাঠ l = 9.88 cm</span>
+          </div>
+
+          <div class="p05-view-group" role="group" aria-label="ভিউ নির্বাচন">
+            <button type="button" class="p05-view-btn is-active" data-view="full">পূর্ণ দৃশ্য</button>
+            <button type="button" class="p05-view-btn" data-view="zoom">স্কেল জুম ভিউ</button>
+          </div>
+
+          <button type="button" class="btn-primary p05-verify-btn" id="btn-record">
+            📝 পাঠ রেকর্ড করুন
+          </button>
+        </section>
+
+        <section class="panel-section">
+          <h2 class="section-heading">
+            <span>তাৎক্ষণিক পাঠ ও হিসাব</span>
+            <span class="badge badge-blue" id="badge-learn-l">l = 9.88 cm</span>
+          </h2>
+          <div class="readout-grid">
+            <div class="readout-card" id="card-out-l0">
+              <span class="readout-label">আদি পাঠ (l₀)</span>
+              <span class="readout-value" id="out-l0">4.00 cm</span>
+            </div>
+            <div class="readout-card is-blue" id="card-out-l">
+              <span class="readout-label">চূড়ান্ত পাঠ (l)</span>
+              <span class="readout-value" id="out-l">9.88 cm</span>
+            </div>
+            <div class="readout-card is-amber" id="card-out-f">
+              <span class="readout-label">প্রযুক্ত বল (F)</span>
+              <span class="readout-value" id="out-f">1.47 N</span>
+            </div>
+            <div class="readout-card is-green" id="card-out-x">
+              <span class="readout-label">প্রসারণ (x)</span>
+              <span class="readout-value" id="out-x">5.88 cm</span>
+            </div>
+            <div class="readout-card is-full is-green" id="card-out-k">
+              <span class="readout-label">প্রসারণ (m) = <span id="out-xm-inline">0.0588 m</span> · স্প্রিং ধ্রুবক (k)</span>
+              <span class="readout-value" id="out-k">25.00 N/m</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel-section" id="section-learn-graph">
+          <h2 class="section-heading">
+            <span>F বনাম x লেখচিত্র</span>
+            <span class="badge badge-green" id="badge-learn-slope">ঢাল k = —</span>
+          </h2>
+          <div class="p05-graph-card">
+            <svg class="p05-graph-svg" id="svg-learn-graph" viewBox="0 0 320 190" role="img" aria-label="প্রযুক্ত বল F বনাম প্রসারণ x লেখচিত্র"></svg>
+            <div class="p05-graph-caption">
+              <span>অক্ষ: x (m) বনাম F (N)</span>
+              <span class="p05-graph-slope" id="txt-learn-slope">পাঠ রেকর্ড করলে সরলরেখা আঁকবে</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel-section is-surface">
+          <h2 class="section-heading">
+            <span>প্র্যাকটিক্যাল খাতার পাঠ তালিকা</span>
+            <button type="button" class="p05-clear-link" id="btn-clear-learn-table" hidden>ছক মুছুন</button>
+          </h2>
+          <div class="table-wrap">
+            <table class="data-table p05-table" aria-label="স্প্রিং ধ্রুবকের পাঠ তালিকা">
+              <thead>
+                <tr>
+                  <th class="num">m(g)</th>
+                  <th class="num">F(N)</th>
+                  <th class="num">l₀</th>
+                  <th class="num">l</th>
+                  <th class="num">x(cm)</th>
+                  <th class="num">k</th>
+                </tr>
+              </thead>
+              <tbody id="learn-records-tbody"></tbody>
+            </table>
+          </div>
+          <div class="p05-avg-grid">
+            <div class="readout-card is-green">
+              <span class="readout-label">গড় স্প্রিং ধ্রুবক (k̄)</span>
+              <span class="readout-value" id="out-learn-avg-k">—</span>
+            </div>
+            <div class="readout-card is-blue">
+              <span class="readout-label">মোট রেকর্ডকৃত পাঠ</span>
+              <span class="readout-value" id="out-learn-count">০টি</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ===================== PRACTICAL MODE ===================== -->
+      <div class="lab-mode-pane" id="pane-practical" hidden>
+        <section class="panel-section">
+          <h2 class="section-heading">
+            <span>প্রদত্ত তথ্য ও সূত্রাবলি</span>
+            <span class="badge badge-blue">g = 9.8 m/s²</span>
+          </h2>
+          <div class="readout-grid">
+            <div class="readout-card is-blue">
+              <span class="readout-label">নির্বাচিত স্প্রিং</span>
+              <span class="readout-value" id="prac-selected-spring" style="font-family: var(--font-sans); font-size: 13px;">নরম স্প্রিং</span>
+            </div>
+            <div class="readout-card is-amber">
+              <span class="readout-label">বর্তমান ঝোলানো ভর (m)</span>
+              <span class="readout-value" id="prac-given-mass">0 g</span>
+            </div>
+          </div>
+          <div class="formula-card">
+            <div class="formula-title">হুকের সূত্র ও হিসাবের নিয়ম</div>
+            <div class="formula-expr">F = (m / 1000) × 9.8   (N)</div>
+            <div class="formula-expr">x = l − l₀ (cm)  ⇒  k = F / (x / 100)</div>
+            <div class="formula-note">
+              প্রথমে 0 g অবস্থায় "স্কেল জুম ভিউ" দিয়ে আদি পাঠ l₀ দেখে নিন, তারপর ৫০g বাটখারা চাপিয়ে চূড়ান্ত পাঠ l পড়ুন।
+            </div>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <h2 class="section-heading">
+            <span>স্প্রিং নির্বাচন ও বাটখারা যোগ</span>
+            <button type="button" class="p05-mini-btn" id="btn-new-springs" style="color: var(--brand-blue);">🔄 নতুন স্প্রিং</button>
+          </h2>
+
+          <div class="p05-obj-pills" aria-label="ট্রে থেকে স্প্রিং নির্বাচন">
+            <button type="button" class="p05-obj-pill is-active" data-spring="soft">নরম স্প্রিং</button>
+            <button type="button" class="p05-obj-pill" data-spring="medium">মাঝারি স্প্রিং</button>
+            <button type="button" class="p05-obj-pill" data-spring="stiff">শক্ত স্প্রিং</button>
+          </div>
+
+          <div class="p05-mass-actions">
+            <button type="button" class="p05-mass-btn is-add" id="btn-add-50g">+৫০g বাটখারা যোগ করুন</button>
+            <button type="button" class="p05-mass-btn is-sub" id="btn-sub-50g" disabled>−৫০g কমান</button>
+          </div>
+
+          <div class="p05-status-banner is-info" id="prac-status-banner">
+            <span id="prac-status-text">এখন ভর 0 g — জুম করে আদি পাঠ l₀ দেখে নিন, তারপর বাটখারা যোগ করুন।</span>
+          </div>
+
+          <div class="p05-view-group" role="group" aria-label="প্র্যাকটিক্যাল ভিউ মোড">
+            <button type="button" class="p05-view-btn is-active" data-view="full">পূর্ণ দৃশ্য</button>
+            <button type="button" class="p05-view-btn" data-view="zoom">স্কেল জুম ভিউ</button>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <h2 class="section-heading">
+            <span>হাতে হিসাব ও পাঠ যাচাই</span>
+            <span class="badge badge-green">নিজে স্কেল পড়ুন</span>
+          </h2>
+
+          <div class="p05-input-grid">
+            <div class="p05-field">
+              <label for="in-prac-l">১) চূড়ান্ত স্কেল পাঠ l (cm)</label>
+              <input type="text" inputmode="decimal" id="in-prac-l" class="p05-input" placeholder="জুম দেখে লিখুন">
+            </div>
+            <div class="p05-field">
+              <label for="in-prac-f">২) প্রযুক্ত বল F (N)</label>
+              <input type="text" inputmode="decimal" id="in-prac-f" class="p05-input" placeholder="m × g">
+            </div>
+            <div class="p05-field">
+              <label for="in-prac-x">৩) প্রসারণ x (cm)</label>
+              <input type="text" inputmode="decimal" id="in-prac-x" class="p05-input" placeholder="l − l₀">
+            </div>
+            <div class="p05-field">
+              <label for="in-prac-k">৪) স্প্রিং ধ্রুবক k (N/m)</label>
+              <input type="text" inputmode="decimal" id="in-prac-k" class="p05-input" placeholder="F / x(m)">
+            </div>
+          </div>
+
+          <div class="p05-feedback" id="prac-feedback" hidden></div>
+
+          <button type="button" class="btn-primary p05-verify-btn" id="btn-verify-record">
+            ✓ যাচাই ও রেকর্ড করুন
+          </button>
+        </section>
+
+        <section class="panel-section">
+          <h2 class="section-heading">
+            <span>যাচাইকৃত F বনাম x লেখচিত্র</span>
+            <span class="badge badge-green" id="badge-prac-slope">ঢাল k = —</span>
+          </h2>
+          <div class="p05-graph-card">
+            <svg class="p05-graph-svg" id="svg-prac-graph" viewBox="0 0 320 185" role="img" aria-label="যাচাইকৃত F বনাম x লেখচিত্র"></svg>
+            <div class="p05-graph-caption">
+              <span>যাচাইকৃত বিন্দুসমূহ</span>
+              <span class="p05-graph-slope" id="txt-prac-slope">সঠিক পাঠ যাচাই করলে গ্রাফে বসবে</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel-section is-surface">
+          <h2 class="section-heading">
+            <span>প্র্যাকটিক্যাল খাতার ছক (যাচাইকৃত)</span>
+            <button type="button" class="p05-clear-link" id="btn-clear-prac-table" hidden>ছক মুছুন</button>
+          </h2>
+          <div class="table-wrap">
+            <table class="data-table p05-table" aria-label="যাচাইকৃত স্প্রিং ধ্রুবকের ছক">
+              <thead>
+                <tr>
+                  <th>স্প্রিং</th>
+                  <th class="num">m(g)</th>
+                  <th class="num">F(N)</th>
+                  <th class="num">l</th>
+                  <th class="num">x(cm)</th>
+                  <th class="num">k</th>
+                </tr>
+              </thead>
+              <tbody id="prac-records-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    `;
+
+    // DOM References
+    const paneLearn = document.getElementById('pane-learn');
+    const panePractical = document.getElementById('pane-practical');
+    const allViewBtns = [...document.querySelectorAll('[data-view]')];
+    const hudStatusPill = document.getElementById('hud-status-pill');
+
+    const sliderMass = document.getElementById('slider-mass');
+    const sliderK = document.getElementById('slider-k');
+    const valMass = document.getElementById('val-mass');
+    const valK = document.getElementById('val-k');
+    const learnStatusBanner = document.getElementById('learn-status-banner');
+    const learnStatusText = document.getElementById('learn-status-text');
+    const btnRecord = document.getElementById('btn-record');
+    const badgeLearnL = document.getElementById('badge-learn-l');
+    const outL0 = document.getElementById('out-l0');
+    const outL = document.getElementById('out-l');
+    const outF = document.getElementById('out-f');
+    const outX = document.getElementById('out-x');
+    const outXmInline = document.getElementById('out-xm-inline');
+    const outK = document.getElementById('out-k');
+    const svgLearnGraph = document.getElementById('svg-learn-graph');
+    const badgeLearnSlope = document.getElementById('badge-learn-slope');
+    const txtLearnSlope = document.getElementById('txt-learn-slope');
+    const learnRecordsTbody = document.getElementById('learn-records-tbody');
+    const btnClearLearnTable = document.getElementById('btn-clear-learn-table');
+    const outLearnAvgK = document.getElementById('out-learn-avg-k');
+    const outLearnCount = document.getElementById('out-learn-count');
+
+    // Practical DOM References
+    const pracSelectedSpring = document.getElementById('prac-selected-spring');
+    const pracGivenMass = document.getElementById('prac-given-mass');
+    const btnNewSprings = document.getElementById('btn-new-springs');
+    const pracSpringBtns = [...document.querySelectorAll('.p05-obj-pill')];
+    const btnAdd50g = document.getElementById('btn-add-50g');
+    const btnSub50g = document.getElementById('btn-sub-50g');
+    const pracStatusBanner = document.getElementById('prac-status-banner');
+    const pracStatusText = document.getElementById('prac-status-text');
+    const inPracL = document.getElementById('in-prac-l');
+    const inPracF = document.getElementById('in-prac-f');
+    const inPracX = document.getElementById('in-prac-x');
+    const inPracK = document.getElementById('in-prac-k');
+    const pracFeedback = document.getElementById('prac-feedback');
+    const btnVerifyRecord = document.getElementById('btn-verify-record');
+    const svgPracGraph = document.getElementById('svg-prac-graph');
+    const badgePracSlope = document.getElementById('badge-prac-slope');
+    const txtPracSlope = document.getElementById('txt-prac-slope');
+    const pracRecordsTbody = document.getElementById('prac-records-tbody');
+    const btnClearPracTable = document.getElementById('btn-clear-prac-table');
+
+    // =========================================================================
+    // 4. Build 3D Inkworks Apparatus: Stand, Helical Spring, Scale & Tray
+    // =========================================================================
+    const labRoot = new THREE.Group();
+    scene.add(labRoot);
+
+    function createLabelPlane(
+      text,
+      width,
+      height,
+      color = INK_COLORS.ink,
+      fontSizePx = 54,
+      fontFamily = '"JetBrains Mono", monospace',
+      bgHex = null,
+      borderHex = null
+    ) {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = Math.max(96, Math.round((512 * height) / width));
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 4;
+      const mat = new THREE.MeshBasicMaterial({
+        map: tex,
+        transparent: true,
+        depthWrite: false,
+      });
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, height), mat);
+      mesh.userData.labelCanvas = c;
+      mesh.userData.labelTex = tex;
+      mesh.userData.fontSizePx = fontSizePx;
+      mesh.userData.fontFamily = fontFamily;
+      updateLabelPlaneTexture(mesh, text, color, bgHex, borderHex);
+      return mesh;
+    }
+
+    function updateLabelPlaneTexture(mesh, text, color = INK_COLORS.ink, bgHex = null, borderHex = null) {
+      const c = mesh.userData.labelCanvas;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+      if (bgHex) {
+        const pad = 10;
+        const r = Math.min(28, (c.height - pad * 2) / 2);
+        ctx.beginPath();
+        ctx.roundRect(pad, pad, c.width - pad * 2, c.height - pad * 2, r);
+        ctx.fillStyle = bgHex;
+        ctx.fill();
+        if (borderHex) {
+          ctx.lineWidth = 6;
+          ctx.strokeStyle = borderHex;
+          ctx.stroke();
+        }
+      }
+      ctx.fillStyle = color;
+      ctx.font = `700 ${mesh.userData.fontSizePx}px ${mesh.userData.fontFamily}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, c.width / 2, c.height / 2 + 2);
+      mesh.userData.labelTex.needsUpdate = true;
+    }
+
+    // ---------- 4A. Retort Stand, Heavy Base, Upper Clamp & Scale Support ----------
+    const standGroup = new THREE.Group();
+    labRoot.add(standGroup);
+
+    // Heavy rectangular base plate
+    const baseGeo = new THREE.BoxGeometry(19.0, 1.5, 9.2);
+    baseGeo.translate(-1.2, BASE_TOP_Y - 0.75, 0);
+    standGroup.add(createInkPart(baseGeo, '#dce2ec', { silhouetteWidth: 0.002 }));
+
+    // 4 subtle base feet
+    [
+      [-9.4, -3.5],
+      [-9.4, 3.5],
+      [7.0, -3.5],
+      [7.0, 3.5],
+    ].forEach(([fx, fz]) => {
+      const foot = createInkPart(new THREE.BoxGeometry(2.0, 0.5, 1.8), '#cfd7e4', {
+        silhouetteWidth: 0.0014,
+      });
+      foot.position.set(fx, BASE_TOP_Y - 1.75, fz);
+      standGroup.add(foot);
+    });
+
+    // Vertical retort stand rod on left
+    const rodCollar = createInkPart(new THREE.CylinderGeometry(1.05, 1.25, 1.1, 20), '#cfd7e4', {
+      silhouetteWidth: 0.0016,
+    });
+    rodCollar.position.set(STAND_ROD_X, BASE_TOP_Y + 0.55, 0);
+    standGroup.add(rodCollar);
+
+    const standRod = createInkPart(new THREE.CylinderGeometry(0.46, 0.46, 38.8, 22), '#eef1f6', {
+      edges: false,
+      silhouette: true,
+      silhouetteWidth: 0.0018,
+    });
+    standRod.position.set(STAND_ROD_X, BASE_TOP_Y + 19.4, 0);
+    standGroup.add(standRod);
+
+    // Top cap
+    const rodCap = createInkPart(new THREE.CylinderGeometry(0.56, 0.56, 0.4, 20), '#cbd5e1', {
+      silhouetteWidth: 0.0014,
+    });
+    rodCap.position.set(STAND_ROD_X, BASE_TOP_Y + 38.8, 0);
+    standGroup.add(rodCap);
+
+    // Top Bosshead Clamp + Horizontal Suspension Arm
+    const bosshead = createInkPart(new THREE.BoxGeometry(1.9, 2.2, 1.9), '#cbd5e1', {
+      silhouetteWidth: 0.0018,
+    });
+    bosshead.position.set(STAND_ROD_X, 20.1, 0);
+    standGroup.add(bosshead);
+
+    const thumbScrew = createInkPart(
+      new THREE.CylinderGeometry(0.28, 0.28, 1.3, 14).rotateZ(Math.PI / 2),
+      '#94a3b8',
+      { silhouetteWidth: 0.0014 }
+    );
+    thumbScrew.position.set(STAND_ROD_X - 1.4, 20.1, 0);
+    standGroup.add(thumbScrew);
+
+    const clampArm = createInkPart(new THREE.BoxGeometry(8.8, 0.85, 0.9), '#dce2ec', {
+      silhouetteWidth: 0.0018,
+    });
+    clampArm.position.set(-3.2, 20.1, 0);
+    standGroup.add(clampArm);
+
+    const hookBlock = createInkPart(new THREE.BoxGeometry(1.4, 1.15, 1.25), '#cfd7e4', {
+      silhouetteWidth: 0.0016,
+    });
+    hookBlock.position.set(0.0, 19.65, 0);
+    standGroup.add(hookBlock);
+
+    const topHookRing = createInkPart(new THREE.TorusGeometry(0.32, 0.09, 10, 22), '#eef1f6', {
+      edges: false,
+      silhouette: true,
+      silhouetteWidth: 0.0015,
+    });
+    topHookRing.position.set(0.0, SPRING_TOP_Y + 0.15, 0);
+    standGroup.add(topHookRing);
+
+    // ---------- 4B. Vertical Millimeter/Centimeter Scale (0 cm to 30 cm) ----------
+    const RULER_LEN = 32.0; // covers -1.0 cm to +31.0 cm -> 0 cm at RULER_TOP_Y (14.5)
+    const RULER_CENTER_Y = RULER_TOP_Y - 15.0; // -0.5
+
+    function buildRulerTexture(isDark = false) {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 4096;
+      const ctx = c.getContext('2d');
+
+      const bg = isDark ? '#1e2434' : '#ffffff';
+      const ink = isDark ? '#f1f5f9' : '#151822';
+      const subInk = isDark ? '#94a3b8' : '#475569';
+      const accentBlue = isDark ? '#60a5fa' : '#2563eb';
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      // Subtle right-side decorative rail stripe
+      ctx.fillStyle = isDark ? 'rgba(96, 165, 250, 0.09)' : 'rgba(37, 99, 235, 0.06)';
+      ctx.fillRect(c.width - 76, 0, 76, c.height);
+
+      // Border frame
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 8;
+      ctx.strokeRect(4, 4, c.width - 8, c.height - 8);
+
+      // Map cm (-1.0 to +31.0 -> 32.0 cm total) to pixel Y (0 to 4096)
+      const pxPerCm = c.height / RULER_LEN; // 128 px / cm = 12.8 px / mm
+      const yForCm = (cm) => (cm + 1.0) * pxPerCm;
+
+      // Top "cm" unit label
+      ctx.fillStyle = accentBlue;
+      ctx.font = '700 54px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('cm', 330, yForCm(-0.48));
+
+      // Draw every 1 mm tick from 0.0 cm to 30.0 cm
+      for (let mm = 0; mm <= 300; mm++) {
+        const cm = mm / 10;
+        const y = yForCm(cm);
+        const isCm = mm % 10 === 0;
+        const isHalfCm = !isCm && mm % 5 === 0;
+
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        if (isCm) {
+          ctx.lineTo(188, y);
+          ctx.strokeStyle = ink;
+          ctx.lineWidth = 5.5;
+        } else if (isHalfCm) {
+          ctx.lineTo(138, y);
+          ctx.strokeStyle = ink;
+          ctx.lineWidth = 3.8;
+        } else {
+          ctx.lineTo(94, y);
+          ctx.strokeStyle = subInk;
+          ctx.lineWidth = 2.6;
+        }
+        ctx.stroke();
+
+        if (isCm) {
+          ctx.fillStyle = ink;
+          ctx.font = '700 66px "JetBrains Mono", monospace';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String(mm / 10), 214, y + 3);
+        }
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 8;
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    const rulerBody = createInkPart(new THREE.BoxGeometry(RULER_WIDTH, RULER_LEN, 0.72), '#eef1f6', {
+      silhouetteWidth: 0.0018,
+    });
+    rulerBody.position.set(RULER_X, RULER_CENTER_Y, 0.14);
+    standGroup.add(rulerBody);
+
+    const rulerFaceMat = new THREE.MeshBasicMaterial({
+      map: buildRulerTexture(document.documentElement.getAttribute('data-theme') === 'dark'),
+    });
+    const rulerFace = new THREE.Mesh(new THREE.PlaneGeometry(RULER_WIDTH, RULER_LEN), rulerFaceMat);
+    rulerFace.position.set(RULER_X, RULER_CENTER_Y, 0.52);
+    standGroup.add(rulerFace);
+
+    // Ruler mounting bracket into heavy base
+    const rulerStandBracket = createInkPart(new THREE.BoxGeometry(2.2, 1.4, 2.2), '#cfd7e4', {
+      silhouetteWidth: 0.0016,
+    });
+    rulerStandBracket.position.set(RULER_X, BASE_TOP_Y + 0.7, 0.14);
+    standGroup.add(rulerStandBracket);
+
+    // Upper brace connecting stand rod to back of ruler
+    const rulerBrace = createInkPart(new THREE.BoxGeometry(12.2, 0.55, 0.55), '#dce2ec', {
+      silhouetteWidth: 0.0014,
+    });
+    rulerBrace.position.set(-1.3, 14.8, -0.58);
+    standGroup.add(rulerBrace);
+
+    // ---------- 4C. Dynamic 3D Helical Spring (TubeGeometry + Ink Silhouette) ----------
+    class HelicalSpringCurve extends THREE.Curve {
+      constructor(totalLen, coilR, turns) {
+        super();
+        this.totalLen = Math.max(3.5, totalLen);
+        this.coilR = coilR;
+        this.turns = turns;
+        this.stemTop = 0.85;
+        this.stemBot = 0.85;
+      }
+
+      getPoint(t, optionalTarget = new THREE.Vector3()) {
+        const activeLen = Math.max(1.8, this.totalLen - this.stemTop - this.stemBot);
+        if (t < 0.07) {
+          const u = t / 0.07;
+          // Smooth stem transition from (0, 0) to (coilR, -stemTop)
+          const x = this.coilR * Math.sin(u * Math.PI * 0.5);
+          const y = -u * this.stemTop;
+          return optionalTarget.set(x, y, 0);
+        }
+        if (t > 0.93) {
+          const u = (t - 0.93) / 0.07;
+          const endAngle = this.turns * Math.PI * 2;
+          const x = this.coilR * Math.cos(endAngle) * Math.cos(u * Math.PI * 0.5);
+          const z = this.coilR * Math.sin(endAngle) * Math.cos(u * Math.PI * 0.5);
+          const y = -this.stemTop - activeLen - u * this.stemBot;
+          return optionalTarget.set(x, y, z);
+        }
+        const u = (t - 0.07) / 0.86;
+        const angle = u * this.turns * Math.PI * 2;
+        const x = this.coilR * Math.cos(angle);
+        const z = this.coilR * Math.sin(angle);
+        const y = -this.stemTop - u * activeLen;
+        return optionalTarget.set(x, y, z);
+      }
+    }
+
+    const springMountGroup = new THREE.Group();
+    springMountGroup.position.set(0, SPRING_TOP_Y, 0);
+    labRoot.add(springMountGroup);
+
+    let activeSpringPart = null;
+    let lastBuiltSpringSig = '';
+
+    function rebuildSpringMesh(springLen, cfg) {
+      const sig = `${springLen.toFixed(3)}|${cfg.coilR.toFixed(3)}|${cfg.wireR.toFixed(3)}|${cfg.fill}`;
+      if (sig === lastBuiltSpringSig) return;
+      lastBuiltSpringSig = sig;
+
+      if (activeSpringPart) {
+        activeSpringPart.traverse((obj) => {
+          if (obj.geometry) obj.geometry.dispose();
+          if (obj.material) {
+            if (Array.isArray(obj.material)) obj.material.forEach((m) => m.dispose());
+            else obj.material.dispose();
+          }
+        });
+        springMountGroup.remove(activeSpringPart);
+      }
+
+      const curve = new HelicalSpringCurve(springLen, cfg.coilR, cfg.turns);
+      const tubeGeo = new THREE.TubeGeometry(curve, 150, cfg.wireR, 10, false);
+      activeSpringPart = createInkPart(tubeGeo, cfg.fill, {
+        edges: false,
+        silhouette: true,
+        silhouetteWidth: 0.0017,
+      });
+      springMountGroup.add(activeSpringPart);
+    }
+
+    // ---------- 4D. Pointer Needle (Green Highlight Tip) + Slotted Weight Hanger ----------
+    const hangerAssembly = new THREE.Group();
+    labRoot.add(hangerAssembly);
+
+    // Lower collar connecting spring bottom to pointer & hanger rod
+    const lowerCollar = createInkPart(new THREE.CylinderGeometry(0.42, 0.42, 0.5, 20), '#cfd7e4', {
+      silhouetteWidth: 0.0014,
+    });
+    hangerAssembly.add(lowerCollar);
+
+    // Pointer Needle shaft extending horizontally to the left edge of the ruler (X = +2.85)
+    // Positioned in Z = +0.55 (just 0.03 cm in front of rulerFace at Z = +0.52 -> ZERO parallax!)
+    const pointerArmBack = createInkPart(new THREE.BoxGeometry(0.24, 0.24, 0.62), '#cfd7e4', {
+      silhouetteWidth: 0.0012,
+    });
+    pointerArmBack.position.set(0.32, 0, 0.26);
+    hangerAssembly.add(pointerArmBack);
+
+    const pointerShaft = createInkPart(new THREE.BoxGeometry(1.95, 0.14, 0.12), '#059669', {
+      edges: true,
+      edgeThreshold: 25,
+      silhouetteWidth: 0.0012,
+    });
+    pointerShaft.position.set(1.25, 0, 0.55);
+    hangerAssembly.add(pointerShaft);
+
+    // Crisp triangular green arrowhead tip pointing right to X = RULER_LEFT_X - 0.03 (+2.82)
+    const tipGeo = new THREE.ConeGeometry(0.22, 0.68, 4);
+    tipGeo.rotateZ(-Math.PI / 2);
+    const pointerTip = createInkPart(tipGeo, '#059669', {
+      edges: true,
+      edgeThreshold: 20,
+      silhouetteWidth: 0.0014,
+    });
+    pointerTip.position.set(RULER_LEFT_X - 0.36, 0, 0.56);
+    hangerAssembly.add(pointerTip);
+
+    // Ultra-fine green hairline indicator right onto the millimeter ticks (visible especially in zoom)
+    const pointerHairlineMat = new THREE.LineBasicMaterial({ color: '#059669' });
+    const pointerHairline = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(RULER_LEFT_X - 0.05, 0, 0.565),
+        new THREE.Vector3(RULER_LEFT_X + 0.62, 0, 0.565),
+      ]),
+      pointerHairlineMat
+    );
+    hangerAssembly.add(pointerHairline);
+
+    // Slotted Weight Hanger Rod & Pan below pointer
+    const HANGER_BOTTOM_OFFSET = -4.65; // bottom plate Y relative to pointer Y
+    const hangerRod = createInkPart(new THREE.CylinderGeometry(0.11, 0.11, 4.35, 14), '#cfd7e4', {
+      silhouetteWidth: 0.0012,
+    });
+    hangerRod.position.set(0, -2.35, 0);
+    hangerAssembly.add(hangerRod);
+
+    const hangerPan = createInkPart(new THREE.CylinderGeometry(1.48, 1.48, 0.28, 28), '#94a3b8', {
+      edgeThreshold: 28,
+      silhouetteWidth: 0.0016,
+    });
+    hangerPan.position.set(0, HANGER_BOTTOM_OFFSET, 0);
+    hangerAssembly.add(hangerPan);
+
+    // 6 Individual 50 g Slotted Mass Discs (visible count = massG / 50)
+    const DISC_THICKNESS = 0.52;
+    const slottedDiscs = [];
+    const DISC_COLORS = ['#bfdbfe', '#93c5fd', '#fde68a', '#fcd34d', '#cbd5e1', '#a7f3d0'];
+    for (let i = 0; i < 6; i++) {
+      const discGrp = new THREE.Group();
+      const disc = createInkPart(
+        new THREE.CylinderGeometry(1.36, 1.36, DISC_THICKNESS, 28),
+        DISC_COLORS[i % DISC_COLORS.length],
+        { edgeThreshold: 26, silhouetteWidth: 0.0016 }
+      );
+      discGrp.add(disc);
+      // Small slot indentation visual on front face
+      const slotMark = new THREE.Mesh(
+        new THREE.BoxGeometry(0.18, DISC_THICKNESS * 0.96, 0.35),
+        new THREE.MeshBasicMaterial({ color: INK_COLORS.ink })
+      );
+      slotMark.position.set(0, 0, 1.24);
+      discGrp.add(slotMark);
+
+      discGrp.position.set(0, HANGER_BOTTOM_OFFSET + 0.14 + DISC_THICKNESS / 2 + i * (DISC_THICKNESS + 0.03), 0);
+      discGrp.visible = false;
+      hangerAssembly.add(discGrp);
+      slottedDiscs.push(discGrp);
+    }
+
+    // Mass badge right under the hanger pan
+    const massBadge = createLabelPlane(
+      'm = 150 g',
+      3.8,
+      1.05,
+      '#ffffff',
+      46,
+      '"JetBrains Mono", monospace',
+      '#2563eb',
+      INK_COLORS.ink
+    );
+    massBadge.position.set(0, HANGER_BOTTOM_OFFSET - 0.95, 0.4);
+    hangerAssembly.add(massBadge);
+
+    // ---------- 4E. Practical Mode 3D Spring Tray (3 Selectable Springs) ----------
+    const practicalTrayGroup = new THREE.Group();
+    practicalTrayGroup.visible = false;
+    labRoot.add(practicalTrayGroup);
+
+    const trayShelfGeo = new THREE.BoxGeometry(25.2, 1.4, 7.6);
+    trayShelfGeo.translate(-1.2, TRAY_TOP_Y - 0.7, 0);
+    practicalTrayGroup.add(createInkPart(trayShelfGeo, '#eef1f6', { silhouetteWidth: 0.0018 }));
+
+    const dropGhost = createInkGhost(new THREE.CylinderGeometry(1.5, 1.5, 7.2, 18));
+    dropGhost.position.set(0, SPRING_TOP_Y - 3.8, 0);
+    dropGhost.visible = false;
+    practicalTrayGroup.add(dropGhost);
+
+    const traySpringMeshes = {};
+    const trayPadMeshes = {};
+
+    Object.entries(SPRING_META).forEach(([key, meta]) => {
+      const pad = createInkPart(new THREE.BoxGeometry(6.8, 0.18, 5.8), '#dce2ec', {
+        silhouetteWidth: 0.0014,
+      });
+      pad.position.set(meta.trayX, TRAY_TOP_Y + 0.09, 0);
+      pad.userData.springKey = key;
+      pad.traverse((n) => (n.userData.springKey = key));
+      practicalTrayGroup.add(pad);
+      trayPadMeshes[key] = pad;
+
+      const lbl = createLabelPlane(
+        meta.label,
+        6.4,
+        1.15,
+        INK_COLORS.ink,
+        46,
+        '"Noto Sans Bengali", sans-serif'
+      );
+      lbl.position.set(meta.trayX, TRAY_TOP_Y - 0.72, 3.86);
+      practicalTrayGroup.add(lbl);
+
+      // Miniature horizontal resting helical spring on the tray
+      const miniCurve = new HelicalSpringCurve(4.4, meta.coilR * 0.62, 10);
+      const miniGeo = new THREE.TubeGeometry(miniCurve, 90, meta.wireR * 0.72, 8, false);
+      miniGeo.rotateZ(Math.PI / 2);
+      miniGeo.translate(-2.2, 0.75, 0);
+      const miniSpring = createInkPart(miniGeo, meta.fill, {
+        edges: false,
+        silhouette: true,
+        silhouetteWidth: 0.0016,
+      });
+      miniSpring.position.set(meta.trayX, TRAY_TOP_Y + 0.18, 0);
+      miniSpring.userData.springKey = key;
+      miniSpring.traverse((n) => (n.userData.springKey = key));
+      practicalTrayGroup.add(miniSpring);
+      traySpringMeshes[key] = miniSpring;
+    });
+
+    // =========================================================================
+    // 5. Live 2D SVG F vs x Graph Renderer (Origin Straight Line & Slope k)
+    // =========================================================================
+    function renderFxGraph(svgEl, badgeEl, captionEl, records) {
+      const W = 320;
+      const H = 185;
+      const padL = 44;
+      const padR = 16;
+      const padT = 14;
+      const padB = 34;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const validPts = records
+        .filter((r) => r.xM > 0 && r.forceN > 0)
+        .map((r) => ({ x: r.xM, y: r.forceN, k: r.k }));
+
+      const maxXData = validPts.length ? Math.max(...validPts.map((p) => p.x)) : 0.12;
+      const maxYData = validPts.length ? Math.max(...validPts.map((p) => p.y)) : 3.0;
+      const maxX = Math.max(0.08, Math.ceil((maxXData * 1.2) * 50) / 50);
+      const maxY = Math.max(1.5, Math.ceil((maxYData * 1.2) * 2) / 2);
+
+      const px = (x) => padL + (x / maxX) * plotW;
+      const py = (y) => padT + plotH - (y / maxY) * plotH;
+
+      // Least-squares straight line through origin: slope = sum(x*y) / sum(x^2)
+      let slopeK = null;
+      if (validPts.length > 0) {
+        const sXY = validPts.reduce((s, p) => s + p.x * p.y, 0);
+        const sXX = validPts.reduce((s, p) => s + p.x * p.x, 0);
+        if (sXX > 1e-9) slopeK = sXY / sXX;
+      }
+
+      let gridLines = '';
+      for (let i = 0; i <= 4; i++) {
+        const gx = padL + (plotW * i) / 4;
+        const gy = padT + (plotH * i) / 4;
+        const xv = ((maxX * i) / 4).toFixed(2);
+        const yv = (maxY * (1 - i / 4)).toFixed(1);
+        gridLines += `<line x1="${gx}" y1="${padT}" x2="${gx}" y2="${padT + plotH}" stroke="var(--hairline)" stroke-width="1" />`;
+        gridLines += `<line x1="${padL}" y1="${gy}" x2="${padL + plotW}" y2="${gy}" stroke="var(--hairline)" stroke-width="1" />`;
+        gridLines += `<text x="${gx}" y="${padT + plotH + 14}" text-anchor="middle" fill="var(--ink-2)" font-size="9.5" font-family="var(--font-mono)">${xv}</text>`;
+        gridLines += `<text x="${padL - 6}" y="${gy + 3}" text-anchor="end" fill="var(--ink-2)" font-size="9.5" font-family="var(--font-mono)">${yv}</text>`;
+      }
+
+      let fitLine = '';
+      if (slopeK !== null) {
+        const xEnd = Math.min(maxX, maxY / Math.max(0.01, slopeK));
+        const yEnd = slopeK * xEnd;
+        fitLine = `<line x1="${px(0)}" y1="${py(0)}" x2="${px(xEnd)}" y2="${py(yEnd)}" stroke="var(--green)" stroke-width="2.2" stroke-dasharray="5 3" />`;
+      }
+
+      const dots = validPts
+        .map(
+          (p) =>
+            `<circle cx="${px(p.x).toFixed(1)}" cy="${py(p.y).toFixed(1)}" r="4.2" fill="var(--brand-blue)" stroke="var(--surface)" stroke-width="1.6" />`
+        )
+        .join('');
+
+      const emptyHint =
+        validPts.length === 0
+          ? `<text x="${padL + plotW / 2}" y="${padT + plotH / 2}" text-anchor="middle" fill="var(--ink-2)" font-size="11" font-family="var(--font-sans)">এখনো কোনো বিন্দু যোগ হয়নি</text>`
+          : '';
+
+      svgEl.innerHTML = `
+        ${gridLines}
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="var(--ink)" stroke-width="1.5" />
+        <line x1="${padL}" y1="${padT + plotH}" x2="${padL + plotW}" y2="${padT + plotH}" stroke="var(--ink)" stroke-width="1.5" />
+        ${fitLine}
+        ${dots}
+        ${emptyHint}
+        <text x="${padL + plotW / 2}" y="${H - 4}" text-anchor="middle" fill="var(--ink)" font-size="10.5" font-weight="700" font-family="var(--font-sans)">প্রসারণ x (m) →</text>
+        <text x="12" y="${padT + plotH / 2}" text-anchor="middle" fill="var(--ink)" font-size="10.5" font-weight="700" font-family="var(--font-sans)" transform="rotate(-90 12 ${padT + plotH / 2})">বল F (N) →</text>
+      `;
+
+      if (slopeK !== null) {
+        badgeEl.textContent = `ঢাল k = ${slopeK.toFixed(2)} N/m`;
+        captionEl.textContent = `সরলরেখার ঢাল k = ${slopeK.toFixed(2)} N/m`;
+      } else {
+        badgeEl.textContent = 'ঢাল k = —';
+        captionEl.textContent =
+          svgEl === svgLearnGraph ? 'পাঠ রেকর্ড করলে সরলরেখা আঁকবে' : 'সঠিক পাঠ যাচাই করলে গ্রাফে বসবে';
+      }
+    }
+
+    // =========================================================================
+    // 6. Sync 3D Apparatus, Damped Oscillation Target & Panel Readouts
+    // =========================================================================
+    function applyVisualSpringPosition(displayL, cfg, massG) {
+      const clampedL = Math.max(1.2, Math.min(28.5, displayL));
+      const pointerY = scaleCmToWorldY(clampedL);
+      const springLen = SPRING_TOP_Y - pointerY;
+
+      rebuildSpringMesh(springLen, cfg);
+      hangerAssembly.position.set(0, pointerY, 0);
+
+      const discCount = Math.round(massG / 50);
+      slottedDiscs.forEach((d, idx) => {
+        d.visible = idx < discCount;
+      });
+      updateLabelPlaneTexture(
+        massBadge,
+        `m = ${massG} g`,
+        '#ffffff',
+        massG > 0 ? '#2563eb' : '#475569',
+        INK_COLORS.ink
+      );
+    }
+
+    function syncTargetAndReadouts({ snapImmediately = false } = {}) {
+      const isLearn = state.mode === 'learn';
+      const phys = computePhysics();
+
+      practicalTrayGroup.visible = !isLearn;
+
+      // Update tray resting springs visibility (hide whichever spring is currently mounted on the stand!)
+      if (!isLearn) {
+        Object.keys(SPRING_META).forEach((key) => {
+          const isMounted = state.practical.selectedKey === key;
+          traySpringMeshes[key].visible = !isMounted;
+        });
+      }
+
+      osc.targetL = phys.finalL;
+      if (snapImmediately) {
+        osc.currentL = phys.finalL;
+        osc.velocityL = 0;
+        osc.settled = true;
+      } else if (Math.abs(osc.currentL - osc.targetL) > 0.005) {
+        osc.settled = false;
+      }
+      applyVisualSpringPosition(osc.currentL, phys.cfg, phys.massG);
+
+      // ---------- Update Learn Mode Readouts ----------
+      valMass.textContent = `${state.massG} g`;
+      valK.textContent = `${state.k} N/m`;
+
+      if (isLearn) {
+        outL0.textContent = `${phys.l0.toFixed(2)} cm`;
+        outL.textContent = `${phys.finalL.toFixed(2)} cm`;
+        outF.textContent = `${phys.forceN.toFixed(2)} N`;
+        outX.textContent = `${phys.xCm.toFixed(2)} cm`;
+        outXmInline.textContent = `${phys.xM.toFixed(4)} m`;
+        badgeLearnL.textContent = `l = ${phys.finalL.toFixed(2)} cm`;
+
+        if (phys.massG === 0) {
+          outK.textContent = '— (m > 0 দিন)';
+          learnStatusBanner.className = 'p05-status-banner is-info';
+          learnStatusText.textContent = `শূন্য ভর (m = 0 g) — আদি পাঠ l₀ = ${phys.l0.toFixed(2)} cm`;
+          btnRecord.disabled = true;
+          hudStatusPill.textContent = `আদি পাঠ l₀ = ${phys.l0.toFixed(2)} cm`;
+        } else {
+          outK.textContent = `${phys.k.toFixed(2)} N/m`;
+          learnStatusBanner.className = 'p05-status-banner is-valid';
+          learnStatusText.textContent = `সাম্যাবস্থায় স্থির ✓ — সূচক পাঠ l = ${phys.finalL.toFixed(2)} cm`;
+          btnRecord.disabled = false;
+          hudStatusPill.textContent = `হুকের সূত্র: F = kx ✓`;
+        }
+      }
+
+      // ---------- Update Practical Mode UI (Answers Hidden!) ----------
+      const p = state.practical;
+      const spMeta = SPRING_META[p.selectedKey];
+      pracSelectedSpring.textContent = spMeta.label;
+      pracGivenMass.textContent = `${p.massG} g`;
+
+      pracSpringBtns.forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.spring === p.selectedKey);
+      });
+
+      btnAdd50g.disabled = p.massG >= 300;
+      btnSub50g.disabled = p.massG <= 0;
+
+      btnVerifyRecord.textContent = isCurrentPracticalRecorded()
+        ? '✓ ইতিমধ্যে রেকর্ড হয়েছে'
+        : '✓ যাচাই ও রেকর্ড করুন';
+
+      if (!isLearn) {
+        if (p.massG === 0) {
+          pracStatusBanner.className = 'p05-status-banner is-info';
+          pracStatusText.textContent =
+            'এখন ভর 0 g — "স্কেল জুম ভিউ" দিয়ে আদি পাঠ l₀ দেখে নিন, তারপর ৫০g বাটখারা যোগ করুন।';
+          hudStatusPill.textContent = `${spMeta.label} · আদি পাঠ l₀ দেখুন`;
+        } else {
+          pracStatusBanner.className = 'p05-status-banner is-valid';
+          pracStatusText.textContent = `ভর m = ${p.massG} g ঝোলানো আছে — "স্কেল জুম ভিউ" দিয়ে চূড়ান্ত পাঠ l পড়ুন।`;
+          hudStatusPill.textContent = `${spMeta.label} · m = ${p.massG} g`;
+        }
+      }
+    }
+
+    function renderLearnRecordsTable() {
+      const list = state.learnRecords;
+      btnClearLearnTable.hidden = list.length === 0;
+      outLearnCount.textContent = `${toBanglaDigits(list.length)}টি`;
+
+      if (list.length === 0) {
+        learnRecordsTbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="p05-table-empty">
+              এখনো কোনো পাঠ নেওয়া হয়নি। ভর m চাপিয়ে "পাঠ রেকর্ড করুন" বাটনে ক্লিক করুন।
+            </td>
+          </tr>
+        `;
+        outLearnAvgK.textContent = '—';
+      } else {
+        learnRecordsTbody.innerHTML = list
+          .map(
+            (r) => `
+            <tr>
+              <td class="num">${r.massG}</td>
+              <td class="num">${r.forceN.toFixed(2)}</td>
+              <td class="num">${r.l0.toFixed(1)}</td>
+              <td class="num">${r.finalL.toFixed(2)}</td>
+              <td class="num">${r.xCm.toFixed(2)}</td>
+              <td class="num">${r.k.toFixed(1)}</td>
+            </tr>
+          `
+          )
+          .join('');
+
+        const avgK = list.reduce((s, r) => s + r.k, 0) / list.length;
+        outLearnAvgK.textContent = `${avgK.toFixed(2)} N/m`;
+      }
+
+      renderFxGraph(svgLearnGraph, badgeLearnSlope, txtLearnSlope, list);
+    }
+
+    function renderPracticalRecordsTable() {
+      const list = state.practical.records;
+      btnClearPracTable.hidden = list.length === 0;
+
+      if (list.length === 0) {
+        pracRecordsTbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="p05-table-empty">
+              এখনো কোনো যাচাইকৃত পাঠ নেই। স্কেল জুম করে পাঠ পড়ে হিসাব যাচাই করুন।
+            </td>
+          </tr>
+        `;
+      } else {
+        pracRecordsTbody.innerHTML = list
+          .map(
+            (r) => `
+            <tr>
+              <td>${r.springShort}</td>
+              <td class="num">${r.massG}</td>
+              <td class="num">${r.forceN.toFixed(2)}</td>
+              <td class="num">${r.finalL.toFixed(2)}</td>
+              <td class="num">${r.xCm.toFixed(2)}</td>
+              <td class="num">${r.k.toFixed(2)}</td>
+            </tr>
+          `
+          )
+          .join('');
+      }
+
+      // Plot graph for the currently selected spring's verified points (or all if single spring)
+      const activeList = list.filter((r) => r.springKey === state.practical.selectedKey);
+      renderFxGraph(
+        svgPracGraph,
+        badgePracSlope,
+        txtPracSlope,
+        activeList.length > 0 ? activeList : list
+      );
+    }
+
+    function clearPracticalInputs(keepFeedback = false) {
+      [inPracL, inPracF, inPracX, inPracK].forEach((el) => {
+        el.value = '';
+        el.classList.remove('is-invalid');
+      });
+      if (!keepFeedback) pracFeedback.hidden = true;
+    }
+
+    function showPracticalFeedback(msg, isSuccess = false, invalidInputs = []) {
+      [inPracL, inPracF, inPracX, inPracK].forEach((el) => el.classList.remove('is-invalid'));
+      invalidInputs.forEach((el) => el && el.classList.add('is-invalid'));
+      pracFeedback.textContent = msg;
+      pracFeedback.className = `p05-feedback ${isSuccess ? 'is-success' : 'is-error'}`;
+      pracFeedback.hidden = false;
+    }
+
+    function selectPracticalSpring(key) {
+      const p = state.practical;
+      if (!SPRING_META[key]) return;
+      p.selectedKey = key;
+      p.massG = 0;
+      clearPracticalInputs();
+      syncTargetAndReadouts({ snapImmediately: false });
+      renderPracticalRecordsTable();
+      if (state.viewMode === 'zoom') animateCameraTo(getZoomCameraPose('zoom'));
+    }
+
+    // =========================================================================
+    // 7. Camera Smooth Transition & Zero-Parallax Locked Scale Zoom View
+    // =========================================================================
+    const cameraAnim = {
+      active: false,
+      targetPos: new THREE.Vector3(),
+      targetLook: new THREE.Vector3(),
+    };
+
+    function getZoomCameraPose(viewMode = state.viewMode) {
+      if (viewMode === 'full') return getDefaultCameraPose();
+      const pointerY = scaleCmToWorldY(osc.targetL);
+      const isNarrow = window.innerWidth < 900;
+      const isGuideOpen = document.body.classList.contains('is-guide-open');
+
+      // Exact Eye-Level (camera.y === target.y === pointerY -> 0° vertical parallax!)
+      // Center on pointer tip (X = 2.82) & vertical ruler numbers (X = 4.35).
+      if (isNarrow) {
+        return {
+          position: [2.8, pointerY, 11.4],
+          target: [2.8, pointerY, 0.52],
+        };
+      }
+      if (isGuideOpen) {
+        // Shift camera slightly left so pointer+ruler stay cleanly right of bottom-left Guide popup
+        // while keeping camera.y === target.y === pointerY - 0.15 (still <0.001 cm parallax since pointer & ruler share Z=0.52..0.56!)
+        return {
+          position: [1.6, pointerY - 0.15, 11.8],
+          target: [1.6, pointerY - 0.15, 0.52],
+        };
+      }
+      return {
+        position: [2.85, pointerY, 10.6],
+        target: [2.85, pointerY, 0.52],
+      };
+    }
+
+    function animateCameraTo(pose) {
+      cameraAnim.targetPos.set(pose.position[0], pose.position[1], pose.position[2]);
+      cameraAnim.targetLook.set(pose.target[0], pose.target[1], pose.target[2]);
+      cameraAnim.active = true;
+    }
+
+    function syncZoomLock() {
+      const locked = state.viewMode !== 'full';
+      controls.enabled = !locked;
+      controls.enableRotate = !locked;
+      controls.enablePan = !locked;
+      controls.enableZoom = !locked;
+      canvas.style.cursor = locked ? 'default' : 'grab';
+    }
+
+    function updateViewButtonUI() {
+      allViewBtns.forEach((btn) => {
+        const active = btn.dataset.view === state.viewMode;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+    }
+
+    function setViewMode(nextMode = 'full') {
+      state.viewMode = nextMode === 'zoom' ? 'zoom' : 'full';
+      updateViewButtonUI();
+      syncZoomLock();
+      animateCameraTo(getZoomCameraPose(state.viewMode));
+    }
+
+    controls.addEventListener('start', () => {
+      cameraAnim.active = false;
+    });
+
+    canvas.addEventListener(
+      'dblclick',
+      (e) => {
+        if (state.viewMode !== 'full') {
+          e.stopImmediatePropagation();
+          return;
+        }
+        cameraAnim.active = false;
+        const pose = getDefaultCameraPose();
+        camera.position.set(pose.position[0], pose.position[1], pose.position[2]);
+        controls.target.set(pose.target[0], pose.target[1], pose.target[2]);
+        controls.update();
+      },
+      { capture: true }
+    );
+
+    // =========================================================================
+    // 8. 3D Pointer Tap/Drag for Selecting Practical Springs from 3D Tray
+    // =========================================================================
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2();
+    const dragPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+    const dragHitPoint = new THREE.Vector3();
+
+    const dragState = {
+      active: false,
+      springKey: null,
+      startClientX: 0,
+      startClientY: 0,
+      movedPx: 0,
+      startWorld: new THREE.Vector3(),
+      startObjPos: new THREE.Vector3(),
+    };
+
+    function updatePointerNDC(e) {
+      const rect = canvas.getBoundingClientRect();
+      pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    }
+
+    function getHitTraySpring() {
+      if (state.mode !== 'practical') return null;
+      const roots = [...Object.values(traySpringMeshes), ...Object.values(trayPadMeshes)];
+      const hits = raycaster.intersectObjects(roots, true);
+      if (hits.length === 0) return null;
+      let node = hits[0].object;
+      while (node && !node.userData.springKey) node = node.parent;
+      return node ? node.userData.springKey : null;
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (state.viewMode !== 'full' || e.button !== 0 || state.mode !== 'practical') return;
+      updatePointerNDC(e);
+      raycaster.setFromCamera(pointerNDC, camera);
+      const hitKey = getHitTraySpring();
+      if (!hitKey) return;
+
+      dragState.active = true;
+      dragState.springKey = hitKey;
+      dragState.startClientX = e.clientX;
+      dragState.startClientY = e.clientY;
+      dragState.movedPx = 0;
+      controls.enabled = false;
+      cameraAnim.active = false;
+      raycaster.ray.intersectPlane(dragPlane, dragHitPoint);
+      dragState.startWorld.copy(dragHitPoint);
+      dragState.startObjPos.copy(traySpringMeshes[hitKey].position);
+      canvas.style.cursor = 'grabbing';
+      try {
+        canvas.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignore
+      }
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!dragState.active) return;
+      updatePointerNDC(e);
+      raycaster.setFromCamera(pointerNDC, camera);
+      dragState.movedPx = Math.max(
+        dragState.movedPx,
+        Math.hypot(e.clientX - dragState.startClientX, e.clientY - dragState.startClientY)
+      );
+      if (raycaster.ray.intersectPlane(dragPlane, dragHitPoint)) {
+        const mesh = traySpringMeshes[dragState.springKey];
+        if (mesh.visible) {
+          mesh.position.x = dragState.startObjPos.x + (dragHitPoint.x - dragState.startWorld.x);
+          mesh.position.y = dragState.startObjPos.y + (dragHitPoint.y - dragState.startWorld.y);
+        }
+        dropGhost.visible = dragState.movedPx > 10;
+      }
+    });
+
+    function finishTrayDrag(e) {
+      if (!dragState.active) return;
+      const key = dragState.springKey;
+      const meta = SPRING_META[key];
+      traySpringMeshes[key].position.set(meta.trayX, TRAY_TOP_Y + 0.18, 0);
+      dropGhost.visible = false;
+
+      if (dragState.movedPx < 10 || dragHitPoint.y > BASE_TOP_Y - 1.0) {
+        selectPracticalSpring(key);
+      }
+
+      dragState.active = false;
+      dragState.springKey = null;
+      syncZoomLock();
+
+      if (e && canvas.hasPointerCapture?.(e.pointerId)) {
+        try {
+          canvas.releasePointerCapture(e.pointerId);
+        } catch {
+          // Ignore
+        }
+      }
+    }
+
+    canvas.addEventListener('pointerup', finishTrayDrag);
+    canvas.addEventListener('pointercancel', finishTrayDrag);
+
+    // =========================================================================
+    // 9. UI Control Events & Strict Practical Verification + Completion Modal
+    // =========================================================================
+    sliderMass.addEventListener('input', () => {
+      state.massG = parseInt(sliderMass.value, 10);
+      syncTargetAndReadouts();
+      if (state.viewMode === 'zoom') animateCameraTo(getZoomCameraPose('zoom'));
+      guide?.refresh();
+    });
+
+    sliderK.addEventListener('input', () => {
+      state.k = parseInt(sliderK.value, 10);
+      syncTargetAndReadouts();
+      if (state.viewMode === 'zoom') animateCameraTo(getZoomCameraPose('zoom'));
+      guide?.refresh();
+    });
+
+    allViewBtns.forEach((btn) => {
+      btn.addEventListener('click', () => setViewMode(btn.dataset.view));
+    });
+
+    btnRecord.addEventListener('click', () => {
+      const phys = computePhysics();
+      if (phys.massG <= 0) return;
+      state.learnRecords.push({
+        massG: phys.massG,
+        forceN: phys.forceN,
+        l0: phys.l0,
+        finalL: phys.finalL,
+        xCm: phys.xCm,
+        xM: phys.xM,
+        k: phys.k,
+      });
+      renderLearnRecordsTable();
+    });
+
+    btnClearLearnTable.addEventListener('click', () => {
+      state.learnRecords = [];
+      renderLearnRecordsTable();
+    });
+
+    // Practical Mode Events
+    btnNewSprings.addEventListener('click', () => {
+      randomizePracticalSprings();
+      clearPracticalInputs();
+      syncTargetAndReadouts();
+      renderPracticalRecordsTable();
+      if (state.viewMode === 'zoom') animateCameraTo(getZoomCameraPose('zoom'));
+    });
+
+    pracSpringBtns.forEach((btn) => {
+      btn.addEventListener('click', () => selectPracticalSpring(btn.dataset.spring));
+    });
+
+    btnAdd50g.addEventListener('click', () => {
+      const p = state.practical;
+      if (p.massG >= 300) return;
+      p.massG += 50;
+      clearPracticalInputs();
+      syncTargetAndReadouts();
+      if (state.viewMode === 'zoom') animateCameraTo(getZoomCameraPose('zoom'));
+    });
+
+    btnSub50g.addEventListener('click', () => {
+      const p = state.practical;
+      if (p.massG <= 0) return;
+      p.massG -= 50;
+      clearPracticalInputs();
+      syncTargetAndReadouts();
+      if (state.viewMode === 'zoom') animateCameraTo(getZoomCameraPose('zoom'));
+    });
+
+    btnVerifyRecord.addEventListener('click', () => {
+      const p = state.practical;
+      const key = p.selectedKey;
+
+      if (p.massG <= 0) {
+        showPracticalFeedback(
+          'প্রথমে "+৫০g বাটখারা যোগ করুন" চেপে কমপক্ষে ৫০ গ্রাম ভর ঝোলান (শূন্য ভরে প্রসারণ x = 0 হয়)।'
+        );
+        return;
+      }
+
+      if (isCurrentPracticalRecorded()) {
+        showPracticalFeedback(
+          'এই ভরের পাঠটি ইতিমধ্যে রেকর্ড করা হয়েছে। নতুন পাঠ নিতে ভর বদলান অথবা অন্য স্প্রিং নির্বাচন করুন।'
+        );
+        return;
+      }
+
+      const userL = parseLocalizedNumber(inPracL.value);
+      const userF = parseLocalizedNumber(inPracF.value);
+      const userXcm = parseLocalizedNumber(inPracX.value);
+      const userK = parseLocalizedNumber(inPracK.value);
+
+      if ([userL, userF, userXcm, userK].some((v) => Number.isNaN(v))) {
+        showPracticalFeedback('অনুগ্রহ করে l, F, x এবং k—সবগুলো ঘরেই সঠিক সংখ্যা লিখুন।');
+        return;
+      }
+
+      const phys = computePhysics();
+
+      // Step 1: Check final scale reading l (Exact ±0.05 cm)
+      if (Math.abs(userL - phys.finalL) > 0.05 + 1e-6) {
+        showPracticalFeedback(
+          'চূড়ান্ত স্কেল পাঠ (l) সঠিক হয়নি। "স্কেল জুম ভিউ" চালু করে সবুজ সূচক কাঁটা কোন মিলিমিটার দাগে আছে তা (±0.05 cm সীমার মধ্যে) দেখুন।',
+          false,
+          [inPracL]
+        );
+        return;
+      }
+
+      // Step 2: Check applied force F = m × g (±0.02 N)
+      if (Math.abs(userF - phys.forceN) > 0.02 + 1e-6) {
+        showPracticalFeedback(
+          `প্রযুক্ত বল (F) সঠিক হয়নি। সূত্র ব্যবহার করুন: F = (${p.massG} / 1000) × 9.8 N (±0.02 N সীমার মধ্যে লিখুন)।`,
+          false,
+          [inPracF]
+        );
+        return;
+      }
+
+      // Step 3: Check extension x = l - l0 (±0.05 cm)
+      if (Math.abs(userXcm - phys.xCm) > 0.05 + 1e-6) {
+        showPracticalFeedback(
+          'প্রসারণ (x)-এর মান ঠিক হয়নি। 0 g অবস্থায় আদি পাঠ l₀ দেখে নিয়ে x = l − l₀ (cm) হিসাব করুন (±0.05 cm সীমার মধ্যে)।',
+          false,
+          [inPracX]
+        );
+        return;
+      }
+
+      // Step 4: Check spring constant k = F / x(m) (fixed rounding tolerance ±0.2 N/m, zero % tolerance!)
+      const expectedKTrue = phys.k;
+      const expectedKFromUserX = userXcm > 0 ? phys.forceN / (userXcm / 100) : NaN;
+      const matchesTrueK = Math.abs(userK - expectedKTrue) <= 0.2 + 1e-6;
+      const matchesUserXK =
+        !Number.isNaN(expectedKFromUserX) && Math.abs(userK - expectedKFromUserX) <= 0.2 + 1e-6;
+
+      if (!matchesTrueK && !matchesUserXK) {
+        if (Math.abs(userK - expectedKTrue / 100) <= 0.05) {
+          showPracticalFeedback(
+            'আপনি সম্ভবত x-কে সেন্টিমিটারেই ভাগ করেছেন! k (N/m) পেতে প্রথমে x-কে 100 দিয়ে ভাগ করে মিটারে (m) নিন।',
+            false,
+            [inPracK]
+          );
+        } else {
+          showPracticalFeedback(
+            'স্প্রিং ধ্রুবক (k)-এর হিসাব ঠিক হয়নি — x-কে মিটারে (x / 100) নিয়ে k = F / x সূত্র দিয়ে (±0.2 N/m সীমার মধ্যে) আবার হিসাব করুন।',
+            false,
+            [inPracK]
+          );
+        }
+        return;
+      }
+
+      // Verified! Record into table & F-x graph and show Congratulations Modal
+      const meta = SPRING_META[key];
+      p.records.push({
+        roundId: p.roundId,
+        springKey: key,
+        springShort: meta.shortLabel,
+        massG: p.massG,
+        forceN: userF,
+        l0: phys.l0,
+        finalL: userL,
+        xCm: userXcm,
+        xM: userXcm / 100,
+        k: userK,
+      });
+
+      renderPracticalRecordsTable();
+      syncTargetAndReadouts();
+      showPracticalFeedback(
+        'অভিনন্দন! সব হিসাব সঠিক হয়েছে এবং পাঠটি খাতা ও F–x লেখচিত্রে রেকর্ড করা হয়েছে ✓',
+        true
+      );
+      showCompletionModal({
+        labTitle: 'P-05: স্প্রিং ধ্রুবক নির্ণয় (হুকের সূত্র)',
+        resultSummary: `স্প্রিং: ${meta.label} · ভর m = ${p.massG} g · F = ${userF.toFixed(2)} N · x = ${userXcm.toFixed(2)} cm · নির্ণীত k = ${userK.toFixed(2)} N/m (প্রকৃত: ${phys.k} N/m)`,
+        nextLabUrl: null,
+        nextLabTitle: '',
+      });
+    });
+
+    btnClearPracTable.addEventListener('click', () => {
+      state.practical.records = [];
+      pracFeedback.hidden = true;
+      renderPracticalRecordsTable();
+      syncTargetAndReadouts();
+    });
+
+    function applyModeChange(newMode) {
+      state.mode = newMode;
+      state.viewMode = 'full';
+      updateViewButtonUI();
+      syncZoomLock();
+
+      if (newMode === 'learn') {
+        paneLearn.hidden = false;
+        panePractical.hidden = true;
+      } else {
+        paneLearn.hidden = true;
+        panePractical.hidden = false;
+        randomizePracticalSprings();
+        clearPracticalInputs();
+      }
+
+      syncTargetAndReadouts({ snapImmediately: false });
+      renderPracticalRecordsTable();
+      animateCameraTo(getDefaultCameraPose());
+    }
+
+    // =========================================================================
+    // 10. Reusable Welcome Modal, Mode Switcher & 7-Step Guided Tour
+    // =========================================================================
+    function ensureGuideView(targetView = 'full') {
+      if (state.viewMode !== targetView) {
+        setViewMode(targetView);
+      } else {
+        animateCameraTo(getZoomCameraPose(targetView));
+      }
+    }
+
+    guide = initLabGuide({
+      labName: 'স্প্রিং ধ্রুবক নির্ণয় (হুকের সূত্র)',
+      stage: shell.stage,
+      panel,
+      learnPane: paneLearn,
+      practicalPane: panePractical,
+      onModeChange: applyModeChange,
+      onGuideStart: () => {
+        if (state.viewMode === 'full') animateCameraTo(getDefaultCameraPose());
+      },
+      onGuideClose: () => {
+        if (state.mode === 'learn' && state.viewMode === 'full') {
+          animateCameraTo(getDefaultCameraPose());
+        }
+      },
+      steps: [
+        {
+          title: 'হেলিক্যাল স্প্রিং যন্ত্র পরিচিতি',
+          getBody: () =>
+            'খাড়া স্ট্যান্ডের ওপরের ক্ল্যাম্প থেকে একটি হেলিক্যাল স্প্রিং ঝোলানো আছে। এর নিচে স্লটেড বাটখারা রাখার হ্যাঙ্গার, একটি সবুজ সূচক কাঁটা এবং ঠিক পাশে ০ থেকে ৩০ সেন্টিমিটার পর্যন্ত মিলিমিটার দাগাঙ্কিত খাড়া স্কেল রয়েছে।',
+          tip: null,
+          onEnter: () => ensureGuideView('full'),
+        },
+        {
+          title: 'আদি পাঠ (l₀) ও ভর চাপিয়ে প্রসারণ দেখা',
+          getBody: () => {
+            const phys = computePhysics();
+            return `কোনো ভর না ঝোলালে (m = 0 g) সূচক কাঁটা আদি পাঠ l₀ = ${phys.l0.toFixed(2)} cm-এ থাকে। এখন স্লাইডার দিয়ে ভর m = ${phys.massG} g চাপানোয় স্প্রিংটি হালকা দোলন দিয়ে সাম্যাবস্থায় স্থির হয়েছে।`;
+          },
+          tip: () => {
+            const phys = computePhysics();
+            return phys.massG > 0
+              ? {
+                  kind: 'success',
+                  text: `✓ বর্তমান ভর m = ${phys.massG} g · সূচক পাঠ l = ${phys.finalL.toFixed(2)} cm`,
+                }
+              : {
+                  kind: 'warn',
+                  text: 'প্রসারণ দেখতে "ঝোলানো ভর (m)" স্লাইডার সরিয়ে কমপক্ষে 50 g ভর দিন।',
+                };
+          },
+          highlightSelector: '#group-learn-mass',
+          onEnter: () => ensureGuideView('full'),
+        },
+        {
+          title: 'স্কেল জুম ভিউ ও চূড়ান্ত পাঠ (l) পড়া',
+          getBody: () => {
+            const phys = computePhysics();
+            return `লম্বন ত্রুটি (Parallax) ছাড়াই মিলিমিটার দাগ পড়তে এখন "স্কেল জুম ভিউ" চালু করা হয়েছে। দেখুন সবুজ সূচক কাঁটার অগ্রভাগ খাড়া স্কেলের ঠিক ${phys.finalL.toFixed(2)} cm দাগে নির্দেশ করছে।`;
+          },
+          tip: {
+            kind: 'info',
+            text: 'জুম অবস্থায় ক্যামেরা স্থির (লক) রাখা হয়েছে যেন চোখের সমান উচ্চতায় পাঠ পড়া যায়।',
+          },
+          highlightSelector: '#card-out-l',
+          onEnter: () => {
+            ensureGuideView('zoom');
+            if (window.innerWidth < 900) {
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+          },
+        },
+        {
+          title: 'প্রযুক্ত বল (F = m × g) নির্ণয়',
+          getBody: () => {
+            const phys = computePhysics();
+            return `ঝোলানো ভর m = ${phys.massG} g-কে ১০০০ দিয়ে ভাগ করে কেজিতে নিতে হবে: m = ${phys.mKg.toFixed(3)} kg। এবার g = 9.8 m/s² গুণ করলে প্রযুক্ত বল F = ${phys.mKg.toFixed(3)} × 9.8 = ${phys.forceN.toFixed(2)} N।`;
+          },
+          tip: () => {
+            const phys = computePhysics();
+            return {
+              kind: 'info',
+              text: `${phys.massG} g = ${phys.mKg.toFixed(3)} kg ⇒ F = ${phys.forceN.toFixed(2)} N`,
+            };
+          },
+          highlightSelector: '#card-out-f',
+          onEnter: () => ensureGuideView('zoom'),
+        },
+        {
+          title: 'স্প্রিংয়ের প্রসারণ (x = l − l₀) নির্ণয়',
+          getBody: () => {
+            const phys = computePhysics();
+            return `চূড়ান্ত পাঠ l (${phys.finalL.toFixed(2)} cm) থেকে আদি পাঠ l₀ (${phys.l0.toFixed(2)} cm) বিয়োগ করলে প্রসারণ x = ${phys.finalL.toFixed(2)} − ${phys.l0.toFixed(2)} = ${phys.xCm.toFixed(2)} cm। একে ১০০ দিয়ে ভাগ করলে মিটার এককে x = ${phys.xM.toFixed(4)} m।`;
+          },
+          tip: () => {
+            const phys = computePhysics();
+            return {
+              kind: 'info',
+              text: `প্রসারণ x = ${phys.xCm.toFixed(2)} cm = ${phys.xM.toFixed(4)} m`,
+            };
+          },
+          highlightSelector: '#card-out-x',
+          onEnter: () => ensureGuideView('zoom'),
+        },
+        {
+          title: 'হুকের সূত্র (k = F / x) ও F–x রেখার ঢাল',
+          getBody: () => {
+            const phys = computePhysics();
+            if (phys.massG <= 0) {
+              return 'k হিসাব দেখতে ভর স্লাইডারটি ৫০ g বা তার বেশি মানে রাখুন।';
+            }
+            return `হুকের সূত্র k = F / x অনুযায়ী: k = ${phys.forceN.toFixed(2)} / ${phys.xM.toFixed(4)} = ${phys.k.toFixed(2)} N/m। একাধিক ভরের জন্য (x, F) বিন্দু বসালে মূলবিন্দুগামী সরলরেখা পাওয়া যায়, যার ঢালই স্প্রিং ধ্রুবক k।`;
+          },
+          tip: () => {
+            const phys = computePhysics();
+            return {
+              kind: 'success',
+              text:
+                phys.massG > 0
+                  ? `নির্ণীত স্প্রিং ধ্রুবক k = ${phys.k.toFixed(2)} N/m`
+                  : 'ভর m > 0 দিন',
+            };
+          },
+          highlightSelector: '#card-out-k, #section-learn-graph',
+          onEnter: () => ensureGuideView('zoom'),
+        },
+        {
+          title: 'খাতা ও গ্রাফে রেকর্ড এবং প্র্যাকটিক্যাল পরীক্ষা',
+          getBody: () =>
+            '"পাঠ রেকর্ড করুন" বাটনে ক্লিক করে পাঠটি নিচের ছক ও F–x লেখচিত্রে যুক্ত করুন। ভিন্ন ভিন্ন ভরে (৫০g–৩০০g) পাঠ নেওয়ার পর নিচে "এবার প্র্যাকটিক্যাল সম্পন্ন করো →" চেপে নিজে অজানা স্প্রিংয়ের ধ্রুবক k বের করুন!',
+          tip: {
+            kind: 'info',
+            text: 'প্র্যাকটিক্যাল মোডে ৩টি আলাদা অজানা স্প্রিং (নরম, মাঝারি ও শক্ত) যাচাই করতে পারবেন।',
+          },
+          highlightSelector: '#btn-record',
+          onEnter: () => ensureGuideView('full'),
+        },
+      ],
+    });
+
+    function resetLabState() {
+      state.massG = DEFAULTS.massG;
+      state.k = DEFAULTS.k;
+      state.l0 = DEFAULTS.l0;
+      state.viewMode = 'full';
+
+      sliderMass.value = String(DEFAULTS.massG);
+      sliderK.value = String(DEFAULTS.k);
+
+      if (state.mode === 'practical') {
+        randomizePracticalSprings();
+        clearPracticalInputs();
+      }
+
+      updateViewButtonUI();
+      syncZoomLock();
+      syncTargetAndReadouts({ snapImmediately: false });
+      renderPracticalRecordsTable();
+      animateCameraTo(getDefaultCameraPose());
+    }
+
+    // Sync Ruler contrast on Light/Dark theme switch
+    function syncThemeMaterials() {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const oldMap = rulerFaceMat.map;
+      rulerFaceMat.map = buildRulerTexture(isDark);
+      rulerFaceMat.needsUpdate = true;
+      if (oldMap) oldMap.dispose();
+    }
+    syncThemeMaterials();
+
+    const themeObserver = new MutationObserver(() => syncThemeMaterials());
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+
+    window.addEventListener('resize', () => {
+      if (!dragState.active) {
+        animateCameraTo(getZoomCameraPose(state.viewMode));
+      }
+    });
+
+    // =========================================================================
+    // 11. Initial Sync & 60 FPS Damped Harmonic Oscillation + Camera Loop
+    // =========================================================================
+    renderLearnRecordsTable();
+    renderPracticalRecordsTable();
+    updateViewButtonUI();
+    syncZoomLock();
+    syncTargetAndReadouts({ snapImmediately: true });
+
+    shell.startLoop((dt) => {
+      const safeDt = Math.min(dt, 0.04);
+
+      // Smooth underdamped spring oscillation towards equilibrium targetL
+      if (!osc.settled) {
+        const phys = computePhysics();
+        // Natural angular frequency scales realistically with sqrt(k / m_eff)
+        const mEff = Math.max(0.06, phys.mKg + 0.04);
+        const omega = Math.min(20.0, Math.max(8.5, Math.sqrt(phys.k / mEff) * 0.72));
+        const zeta = 0.28; // crisp realistic spring bounce settling in ~1.2s
+
+        const disp = osc.currentL - osc.targetL;
+        const accel = -omega * omega * disp - 2 * zeta * omega * osc.velocityL;
+        osc.velocityL += accel * safeDt;
+        osc.currentL += osc.velocityL * safeDt;
+
+        if (Math.abs(osc.currentL - osc.targetL) < 0.004 && Math.abs(osc.velocityL) < 0.02) {
+          osc.currentL = osc.targetL;
+          osc.velocityL = 0;
+          osc.settled = true;
+        }
+        applyVisualSpringPosition(osc.currentL, phys.cfg, phys.massG);
+      }
+
+      // Smooth Camera Animation
+      if (cameraAnim.active) {
+        const alpha = 1 - Math.exp(-8.5 * safeDt);
+        camera.position.lerp(cameraAnim.targetPos, alpha);
+        controls.target.lerp(cameraAnim.targetLook, alpha);
+        const posDist = camera.position.distanceTo(cameraAnim.targetPos);
+        const tgtDist = controls.target.distanceTo(cameraAnim.targetLook);
+        if (posDist < 0.01 && tgtDist < 0.01) {
+          camera.position.copy(cameraAnim.targetPos);
+          controls.target.copy(cameraAnim.targetLook);
+          cameraAnim.active = false;
+        }
+      }
+    });
+  </script>
+</body>
+</html>
